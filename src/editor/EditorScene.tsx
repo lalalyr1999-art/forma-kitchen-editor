@@ -1,0 +1,263 @@
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import type { ComponentRef } from 'react';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import type { ThreeEvent } from '@react-three/fiber';
+import { ContactShadows, Environment, Lightformer, OrbitControls, OrthographicCamera, PointerLockControls } from '@react-three/drei';
+import * as THREE from 'three';
+import { EditorObject, SelectionOutline } from './EditorObject';
+import { getPlacement } from './placement';
+import { createFloorTexture, createWallTexture } from './textures';
+import type { CameraMode, KitchenObject, Placement, ProjectState, RoomConfig } from './types';
+
+interface RoomProps {
+  room: RoomConfig;
+}
+
+function Room({ room }: RoomProps) {
+  const width = room.width / 100;
+  const depth = room.depth / 100;
+  const height = room.height / 100;
+  const floorRoughness = room.floorMaterial === 'gloss' ? 0.2 : room.floorMaterial === 'stone' ? 0.42 : room.floorMaterial === 'matte' ? 0.88 : 0.78;
+  const wallRoughness = room.wallMaterial === 'gloss' ? 0.24 : room.wallMaterial === 'stone' ? 0.48 : room.wallMaterial === 'wood' ? 0.65 : 0.9;
+  const floorTexture = useMemo(() => createFloorTexture(room.floorTexture, room.floorColor), [room.floorTexture, room.floorColor]);
+  const wallTexture = useMemo(() => createWallTexture(room.wallTexture, room.wallColor), [room.wallTexture, room.wallColor]);
+  useEffect(() => {
+    floorTexture.repeat.set(width / 1.5, depth / 1.5);
+    wallTexture.repeat.set(width / 2, height / 2);
+    return () => { floorTexture.dispose(); wallTexture.dispose(); };
+  }, [floorTexture, wallTexture, width, depth, height]);
+  return (
+    <group>
+      <mesh position={[0, -0.04, 0]} receiveShadow>
+        <boxGeometry args={[width, 0.08, depth]} />
+        <meshStandardMaterial color="#FFFFFF" map={floorTexture} roughness={floorRoughness} />
+      </mesh>
+      <mesh position={[0, height / 2, -depth / 2]} receiveShadow>
+        <boxGeometry args={[width, height, 0.08]} />
+        <meshStandardMaterial color="#FFFFFF" map={wallTexture} roughness={wallRoughness} />
+      </mesh>
+      <mesh position={[-width / 2, height / 2, 0]} receiveShadow>
+        <boxGeometry args={[0.08, height, depth]} />
+        <meshStandardMaterial color="#FFFFFF" map={wallTexture} roughness={wallRoughness} />
+      </mesh>
+      {room.shape === 'l' && (
+        <mesh position={[width / 2, height / 2, 0]} receiveShadow>
+          <boxGeometry args={[0.08, height, depth]} />
+          <meshStandardMaterial color="#FFFFFF" map={wallTexture} roughness={wallRoughness} />
+        </mesh>
+      )}
+      {room.showCeiling && (
+        <mesh position={[0, height, 0]} rotation={[Math.PI / 2, 0, 0]}>
+          <planeGeometry args={[width, depth]} />
+          <meshStandardMaterial color={room.ceilingColor} side={THREE.DoubleSide} roughness={0.9} />
+        </mesh>
+      )}
+      {room.underCabinetLight && <rectAreaLight position={[0, 1.5, -depth / 2 + 0.45]} rotation={[-Math.PI / 2, 0, 0]} width={3.2} height={0.35} intensity={2.2} color="#FFE4B8" />}
+      {room.pendantLight && [-0.75, 0.75].map(x => (
+        <group key={x} position={[x, 2.45, -0.55]}>
+          <mesh position={[0, 0.25, 0]}><cylinderGeometry args={[0.012, 0.012, 0.5, 12]} /><meshStandardMaterial color="#4A4640" /></mesh>
+          <mesh><coneGeometry args={[0.16, 0.2, 24]} /><meshStandardMaterial color="#8C7654" roughness={0.35} metalness={0.5} /></mesh>
+          <pointLight position={[0, -0.08, 0]} intensity={0.65} color="#FFE3B4" distance={4} />
+        </group>
+      ))}
+    </group>
+  );
+}
+
+interface CameraControlsProps {
+  mode: CameraMode;
+  resetKey: number;
+  disabled: boolean;
+  room: RoomConfig;
+}
+
+function CameraControls({ mode, resetKey, disabled, room }: CameraControlsProps) {
+  const controls = useRef<ComponentRef<typeof OrbitControls>>(null);
+  const { camera } = useThree();
+  useEffect(() => {
+    camera.position.set(6.2, 4.2, 7.4);
+    controls.current?.target.set(0, 0.85, -0.45);
+    controls.current?.update();
+    controls.current?.saveState();
+  }, [camera]);
+  useEffect(() => {
+    if (resetKey > 0) controls.current?.reset();
+  }, [resetKey]);
+  if (mode === 'walk') return <WalkControls room={room} />;
+  if (mode === 'top') {
+    return (
+      <OrthographicCamera makeDefault position={[0, 10, 0.01]} zoom={62} near={0.01} far={100}>
+        <OrbitControls makeDefault target={[0, 0, 0]} enableRotate={false} enablePan minDistance={4} maxDistance={14} />
+      </OrthographicCamera>
+    );
+  }
+  return <OrbitControls ref={controls} makeDefault target={[0, 0.85, -0.45]} enabled={!disabled} enableDamping dampingFactor={0.07} minDistance={3.5} maxDistance={13} minPolarAngle={0.25} maxPolarAngle={1.48} minAzimuthAngle={-1.1} maxAzimuthAngle={1.25} />;
+}
+
+function WalkControls({ room }: { room: RoomConfig }) {
+  const { camera } = useThree();
+  const keys = useRef(new Set<string>());
+  useEffect(() => {
+    camera.position.set(0, 1.65, 2.2);
+    camera.lookAt(0, 1.3, -1.5);
+    const down = (event: KeyboardEvent) => keys.current.add(event.code);
+    const up = (event: KeyboardEvent) => keys.current.delete(event.code);
+    document.addEventListener('keydown', down);
+    document.addEventListener('keyup', up);
+    return () => {
+      document.removeEventListener('keydown', down);
+      document.removeEventListener('keyup', up);
+    };
+  }, [camera]);
+  useFrame((_, delta) => {
+    const speed = delta * 1.7;
+    const forward = new THREE.Vector3();
+    camera.getWorldDirection(forward);
+    forward.y = 0;
+    forward.normalize();
+    const right = new THREE.Vector3().crossVectors(forward, camera.up).normalize();
+    if (keys.current.has('KeyW') || keys.current.has('ArrowUp')) camera.position.addScaledVector(forward, speed);
+    if (keys.current.has('KeyS') || keys.current.has('ArrowDown')) camera.position.addScaledVector(forward, -speed);
+    if (keys.current.has('KeyA') || keys.current.has('ArrowLeft')) camera.position.addScaledVector(right, -speed);
+    if (keys.current.has('KeyD') || keys.current.has('ArrowRight')) camera.position.addScaledVector(right, speed);
+    camera.position.x = THREE.MathUtils.clamp(camera.position.x, -room.width / 200 + 0.25, room.width / 200 - 0.25);
+    camera.position.z = THREE.MathUtils.clamp(camera.position.z, -room.depth / 200 + 0.25, room.depth / 200 - 0.25);
+  });
+  return <PointerLockControls makeDefault />;
+}
+
+interface Candidate {
+  object: KitchenObject;
+  placement: Placement;
+}
+
+
+interface EditorSceneProps {
+  project: ProjectState;
+  selectedIds: string[];
+  snap: boolean;
+  collisionCheck: boolean;
+  verticalDrag?: boolean;
+  cameraMode: CameraMode;
+  resetKey: number;
+  isVisible: boolean;
+  preview?: { object: KitchenObject; valid: boolean; message: string } | null;
+  onSelect: (object: KitchenObject, additive: boolean) => void;
+  onMoveObjects: (updates: { id: string; position: [number, number, number] }[]) => void;
+  onReady: () => void;
+}
+
+export function EditorScene({ project, selectedIds, snap, collisionCheck, verticalDrag = false, cameraMode, resetKey, isVisible, preview, onSelect, onMoveObjects, onReady }: EditorSceneProps) {
+  const [candidates, setCandidates] = useState<Candidate[]>([]);
+  const drag = useRef<{ plane: THREE.Plane; point: THREE.Vector3; objects: KitchenObject[]; vertical: boolean; clientY: number } | null>(null);
+  const dragging = candidates.length > 0;
+  const valid = candidates.every(candidate => candidate.placement.valid);
+  const status = preview?.message ?? (dragging
+    ? (drag.current?.vertical ? `Высота: ${Math.round((candidates[0]?.placement.position[1] ?? 0) * 100)} см · ${valid ? 'можно установить' : 'пересечение'}`
+      : (valid ? 'Можно установить' : 'Объект не помещается здесь'))
+    : '');
+
+  const onDragStart = (object: KitchenObject, event: ThreeEvent<PointerEvent>) => {
+    if (!selectedIds.includes(object.id)) onSelect(object, false);
+    // Оригинал остаётся смонтированным, поэтому pointer capture не прерывается на протяжении всего drag.
+    const vertical = verticalDrag || event.altKey;
+    const plane = vertical
+      ? new THREE.Plane(new THREE.Vector3(0, 0, 1), -object.position[2])
+      : new THREE.Plane(new THREE.Vector3(0, 1, 0), -object.position[1]);
+    const point = event.ray.intersectPlane(plane, new THREE.Vector3());
+    if (!point) return;
+    const ids = selectedIds.includes(object.id) ? selectedIds : [object.id];
+    drag.current = { plane, point, objects: project.objects.filter(item => ids.includes(item.id) && !item.locked), vertical, clientY: event.clientY };
+    (event.target as unknown as { setPointerCapture: (id: number) => void }).setPointerCapture(event.pointerId);
+    setCandidates(drag.current.objects.map(item => ({ object: item, placement: { position: item.position, valid: true, message: 'Можно установить' } })));
+  };
+
+  const onDragMove = (event: ThreeEvent<PointerEvent>) => {
+    const currentDrag = drag.current;
+    if (!currentDrag) return;
+    const point = event.ray.intersectPlane(currentDrag.plane, new THREE.Vector3());
+    if (!point) return;
+    const dx = point.x - currentDrag.point.x;
+    const dz = point.z - currentDrag.point.z;
+    const movingIds = currentDrag.objects.map(item => item.id);
+    const dy = currentDrag.vertical ? (currentDrag.clientY - event.clientY) * 0.005 : 0;
+    setCandidates(currentDrag.objects.map(object => {
+      const nextY = currentDrag.vertical
+        ? THREE.MathUtils.clamp(object.position[1] + dy, 0, project.room.height / 100 - object.size[1])
+        : object.position[1];
+      const desired: [number, number, number] = currentDrag.vertical
+        ? [object.position[0], nextY, object.position[2]]
+        : [object.position[0] + dx, object.position[1], object.position[2] + dz];
+      const placement = getPlacement(object, desired, project.objects, project.room, snap, movingIds, collisionCheck);
+      return { object, placement };
+    }));
+  };
+
+  const onDragEnd = () => {
+    if (!drag.current) return;
+    if (valid) onMoveObjects(candidates.map(candidate => ({ id: candidate.object.id, position: candidate.placement.position })));
+    drag.current = null;
+    setCandidates([]);
+  };
+
+  useEffect(() => {
+    const finish = () => onDragEnd();
+    document.addEventListener('pointerup', finish);
+    document.addEventListener('pointercancel', finish);
+    return () => {
+      document.removeEventListener('pointerup', finish);
+      document.removeEventListener('pointercancel', finish);
+    };
+  }, [valid, candidates, onMoveObjects]);
+
+  return (
+    <div className="editor-canvas-wrap">
+      <Canvas
+        shadows
+        dpr={[1, 1.5]}
+        frameloop={isVisible ? 'always' : 'never'}
+        camera={{ position: [6.2, 4.2, 7.4], fov: 42, near: 0.05, far: 100 }}
+        gl={{ antialias: true, alpha: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' }}
+        onCreated={({ gl }) => {
+          gl.toneMapping = THREE.ACESFilmicToneMapping;
+          gl.toneMappingExposure = 1.03;
+          gl.outputColorSpace = THREE.SRGBColorSpace;
+          gl.shadowMap.type = THREE.PCFSoftShadowMap;
+          requestAnimationFrame(onReady);
+        }}
+      >
+        <color attach="background" args={['#E7E0D4']} />
+        <ambientLight intensity={0.5 * project.room.generalLight} color="#FFF3DF" />
+        <directionalLight position={[3.5, 7.5, 4.5]} intensity={2.2 * project.room.generalLight} color="#FFF0D9" castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-6} shadow-camera-right={6} shadow-camera-top={6} shadow-camera-bottom={-6} shadow-bias={-0.00018} shadow-normalBias={0.018} />
+        <rectAreaLight position={[4, 2.8, 0]} rotation={[0, -Math.PI / 2, 0]} width={3} height={3} intensity={2} color="#E4EDFF" />
+        <Suspense fallback={null}>
+          <Room room={project.room} />
+          {project.objects.map(object => (
+            <EditorObject key={object.id} object={object} onSelect={onSelect} onDragStart={onDragStart} onDragMove={onDragMove} onDragEnd={onDragEnd} />
+          ))}
+          {project.objects.filter(object => selectedIds.includes(object.id)).map(object => <SelectionOutline key={object.id} object={object} />)}
+          {candidates.map(candidate => (
+            <mesh key={candidate.object.id} position={[candidate.placement.position[0], candidate.placement.position[1] + candidate.object.size[1] / 2, candidate.placement.position[2]]} rotation={[0, -candidate.object.rotation * Math.PI / 180, 0]}>
+              <boxGeometry args={candidate.object.size} />
+              <meshStandardMaterial color={candidate.placement.valid ? '#5B9B72' : '#B85C50'} transparent opacity={0.34} depthWrite={false} />
+            </mesh>
+          ))}
+          {preview && (
+            <mesh position={[preview.object.position[0], preview.object.position[1] + preview.object.size[1] / 2, preview.object.position[2]]} rotation={[0, -preview.object.rotation * Math.PI / 180, 0]}>
+              <boxGeometry args={preview.object.size} />
+              <meshStandardMaterial color={preview.valid ? '#5B9B72' : '#B85C50'} transparent opacity={0.38} depthWrite={false} />
+            </mesh>
+          )}
+          <ContactShadows position={[0, 0.008, 0]} scale={12} far={4.5} blur={2.4} opacity={0.25} resolution={512} frames={1} color="#4C4133" />
+          <Environment resolution={128} frames={1}>
+            <Lightformer form="rect" intensity={2} color="#FFF0DC" position={[0, 4, 3]} scale={[5, 2, 1]} rotation={[-0.6, 0, 0]} />
+            <Lightformer form="rect" intensity={1.3} color="#E2E9F2" position={[4, 2, -1]} scale={[3, 3, 1]} rotation={[0, -Math.PI / 2, 0]} />
+          </Environment>
+        </Suspense>
+        <CameraControls mode={cameraMode} resetKey={resetKey} disabled={dragging} room={project.room} />
+      </Canvas>
+      {status && <div className={`placement-status${valid && preview?.valid !== false ? ' is-valid' : ' is-invalid'}`}>{status}</div>}
+      {cameraMode === 'walk' && <div className="walk-hint">WASD / стрелки — движение · PageUp/PageDown — высота объекта · Esc — выход</div>}
+    </div>
+  );
+}

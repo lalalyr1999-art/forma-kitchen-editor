@@ -1,0 +1,199 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-20T15:40:00Z",
+  "title": "Design System: ФОРМА — редактор кухни",
+  "extensions": {
+    "colorMeta": {
+      "paper": { "role": "neutral", "displayName": "Warm Milk Paper", "canonical": "#F3F0E9", "tonalRamp": ["#0d0b07", "#272520", "#44423c", "#64615b", "#85827c", "#a8a59e", "#ccc9c2", "#f1eee7"] },
+      "panel": { "role": "neutral", "displayName": "Panel Porcelain", "canonical": "#F8F6F1", "tonalRamp": ["#0c0b08", "#262521", "#43423e", "#63615d", "#84827e", "#a7a5a0", "#cbc9c4", "#f0eee9"] },
+      "ink": { "role": "neutral", "displayName": "Graphite Ink", "canonical": "#191918", "tonalRamp": ["#0b0b0a", "#252524", "#424241", "#616160", "#828281", "#a5a5a4", "#c9c9c8", "#eeeeed"] },
+      "muted": { "role": "neutral", "displayName": "Soft Umber Muted", "canonical": "#716D65", "tonalRamp": ["#0e0b05", "#28251e", "#45423a", "#656159", "#86827a", "#a9a59c", "#cdc9c0", "#f3eee5"] },
+      "brass": { "role": "primary", "displayName": "Muted Brass", "canonical": "#96794D", "tonalRamp": ["#1a0500", "#381f00", "#573c0e", "#785c30", "#9a7d51", "#bea073", "#e3c496", "#ffe9ba"] },
+      "scene-ground": { "role": "neutral", "displayName": "Studio Ground", "canonical": "#E7E0D4", "tonalRamp": ["#0f0a04", "#29241b", "#474137", "#666056", "#888177", "#aba499", "#cfc8bc", "#f5eee1"] },
+      "highlight": { "role": "neutral", "displayName": "Warm Sand Highlight", "canonical": "#EAE2D3", "tonalRamp": ["#100a03", "#2a2419", "#484135", "#676053", "#898174", "#aca496", "#d0c8ba", "#f6eede"] },
+      "ghost-valid": { "role": "semantic", "displayName": "Ghost Valid", "canonical": "#5B9B72", "tonalRamp": ["#001400", "#00310f", "#06502b", "#30704a", "#53926a", "#75b68c", "#99dbaf", "#beffd4"] },
+      "ghost-invalid": { "role": "semantic", "displayName": "Ghost Invalid", "canonical": "#B85C50", "tonalRamp": ["#2e0000", "#510000", "#751f18", "#9a4137", "#c06357", "#e78678", "#ffaa9b", "#ffcfc0"] },
+      "status-valid": { "role": "semantic", "displayName": "Status Valid", "canonical": "rgba(64, 112, 78, 0.88)", "tonalRamp": ["#001300", "#002f11", "#1d4d2d", "#3e6e4c", "#5f906c", "#81b38e", "#a4d8b1", "#c9fed6"] },
+      "status-invalid": { "role": "semantic", "displayName": "Status Invalid", "canonical": "rgba(145, 71, 61, 0.9)", "tonalRamp": ["#290000", "#4b0402", "#6e2820", "#92483e", "#b86a5e", "#de8c80", "#ffb0a3", "#ffd5c7"] },
+      "danger": { "role": "semantic", "displayName": "Muted Ochre Danger", "canonical": "#9A4E43", "tonalRamp": ["#290000", "#4c0301", "#6f271f", "#93483d", "#b8695d", "#de8c7f", "#ffb0a2", "#ffd5c6"] },
+      "selection": { "role": "primary", "displayName": "Brass Selection", "canonical": "#B08A50", "tonalRamp": ["#1e0200", "#3c1c00", "#5c3a00", "#7d5a1d", "#a07b41", "#c59e64", "#eac287", "#ffe7ab"] },
+      "object-default": { "role": "material", "displayName": "Default Object Matte", "canonical": "#DCD6CA", "tonalRamp": ["#0f0b04", "#29241b", "#464138", "#666156", "#878277", "#aaa499", "#cec8bd", "#f4eee2"] },
+      "object-wood": { "role": "material", "displayName": "Starter Furniture Wood", "canonical": "#72543F", "tonalRamp": ["#1a0400", "#381e09", "#573b26", "#785a45", "#9b7b65", "#bf9d86", "#e4c1aa", "#ffe6ce"] },
+      "object-countertop": { "role": "material", "displayName": "Default Countertop Stone", "canonical": "#D5CEC0", "tonalRamp": ["#0f0a03", "#2a241a", "#474136", "#676154", "#888275", "#aba497", "#cfc8ba", "#f5eedf"] },
+      "object-handle": { "role": "material", "displayName": "Brass Handles", "canonical": "#9D8054", "tonalRamp": ["#1a0500", "#371f00", "#573c0e", "#785c30", "#9a7d51", "#bea073", "#e3c496", "#ffe9ba"] },
+      "metal-steel": { "role": "material", "displayName": "Brushed Steel", "canonical": "#A6A7A2", "tonalRamp": ["#0b0c08", "#252522", "#42423e", "#61625d", "#82837e", "#a5a6a1", "#c9cac5", "#eeefea"] }
+    },
+    "typographyMeta": {
+      "brand": { "displayName": "Brand", "purpose": "«ФОРМА» в шапке, 0.94rem/650/0.2em." },
+      "body": { "displayName": "Body", "purpose": "Поля ввода, имена объектов, кнопки действий — 0.74rem." },
+      "label": { "displayName": "Label", "purpose": "Подписи полей — 0.64rem muted." },
+      "caption": { "displayName": "Caption", "purpose": "Описания, подсказки, notice-бар — 0.65–0.68rem; микро-размеры 0.58–0.61rem с tabular-nums." }
+    },
+    "shadows": [],
+    "motion": [
+      { "name": "state-change", "value": "instant (no CSS transitions in editor UI)", "purpose": "Состояния кнопок/вкладок меняются без анимации." },
+      { "name": "walk-speed", "value": "1.7 * delta per frame", "purpose": "Скорость first-person перемещения в режиме прогулки." },
+      { "name": "drag-ghost", "value": "per-frame via getPlacement on pointer move", "purpose": "Ghost-кандидаты и статус валидности обновляются каждый кадр перетаскивания." },
+      { "name": "reduced-motion", "value": "0.01ms durations via prefers-reduced-motion", "purpose": "Глобальная страховка на случай появления анимаций." }
+    ],
+    "breakpoints": [
+      { "name": "xl", "value": "1180px", "note": "Колонки 242/310px, подпись бренда скрыта, компактные контроли проекта." },
+      { "name": "md", "value": "900px", "note": "Одна колонка: сцена первой (66vh, min 480px), каталог max 350px в 2 колонки, параметры внизу." },
+      { "name": "sm", "value": "520px", "note": "Сцена 58vh/min 440px, dropzone min 380px, каталог в 1 колонку." },
+      { "name": "page-min", "value": "320px", "note": "Минимальная ширина, overflow-x запрещён." }
+    ],
+    "scene": {
+      "canvas": { "dpr": [1, 1.5], "frameloop": "always when tab visible, never when hidden", "fov": 42, "near": 0.05, "far": 100, "antialias": true, "alpha": false, "preserveDrawingBuffer": true, "powerPreference": "high-performance" },
+      "renderer": { "toneMapping": "ACESFilmic", "toneMappingExposure": 1.03, "outputColorSpace": "srgb", "shadowMap": "PCFSoftShadowMap" },
+      "background": "#E7E0D4",
+      "lights": {
+        "ambient": { "intensity": "0.5 * room.generalLight", "color": "#FFF3DF" },
+        "directional": { "position": [3.5, 7.5, 4.5], "intensity": "2.2 * room.generalLight", "color": "#FFF0D9", "shadowMapSize": 2048, "shadowCamera": [-6, 6, 6, -6], "shadowBias": -0.00018, "shadowNormalBias": 0.018 },
+        "rectArea": [{ "position": [4, 2.8, 0], "intensity": 2, "color": "#E4EDFF" }],
+        "underCabinet": { "when": "room.underCabinetLight", "position": "y 1.5, near back wall", "size": [3.2, 0.35], "intensity": 2.2, "color": "#FFE4B8" },
+        "pendant": { "when": "room.pendantLight", "positionsX": [-0.75, 0.75], "y": 2.45, "pointLight": { "intensity": 0.65, "color": "#FFE3B4", "distance": 4 }, "shade": "#8C7654" },
+        "environment": { "resolution": 128, "frames": 1, "lightformers": 2 }
+      },
+      "contactShadows": { "blur": 2.4, "opacity": 0.25, "resolution": 512, "frames": 1, "color": "#4C4133" },
+      "cameras": {
+        "orbit": { "position": [6.2, 4.2, 7.4], "target": [0, 0.85, -0.45], "dampingFactor": 0.07, "minDistance": 3.5, "maxDistance": 13, "minPolarAngle": 0.25, "maxPolarAngle": 1.48, "minAzimuthAngle": -1.1, "maxAzimuthAngle": 1.25 },
+        "top": { "type": "OrthographicCamera", "position": [0, 10, 0.01], "zoom": 62, "near": 0.01, "far": 100, "rotate": false, "pan": true, "minDistance": 4, "maxDistance": 14 },
+        "walk": { "type": "PointerLockControls", "start": [0, 1.65, 2.2], "lookAt": [0, 1.3, -1.5], "speedPerSecond": 1.7, "keys": ["WASD", "arrows"], "clamp": "room bounds minus 0.25" }
+      },
+      "roomDefaults": { "widthCm": 480, "depthCm": 450, "heightCm": 280, "shape": "rect", "floorColor": "#B4A58E", "wallColor": "#E4DDCF", "ceilingColor": "#F3F0E9", "floorMaterial": "wood", "wallMaterial": "matte", "floorTexture": "wood", "wallTexture": "paint", "doorX": 150, "windowX": -120, "doorWidth": 85, "windowWidth": 120, "showCeiling": false, "generalLight": 0.8, "underCabinetLight": true, "pendantLight": true, "doorColor": "#514A40", "windowColor": "#AFC5CB" },
+      "migration": "loadActiveProject подставляет floorTexture ?? 'wood' и wallTexture ?? 'paint' для проектов, сохранённых до появления текстур.",
+      "surfaceValues": { "wood": { "roughness": 0.48, "metalness": 0.02 }, "matte": { "roughness": 0.72, "metalness": 0.01 }, "gloss": { "roughness": 0.16, "metalness": 0.08 }, "stone": { "roughness": 0.34, "metalness": 0.03 }, "metal": { "roughness": 0.26, "metalness": 0.78 }, "glass": { "roughness": 0.08, "metalness": 0.12 }, "envMapIntensity": 0.8 },
+      "geometry": { "boxCornerRadius": 0.006, "cylinderSegments": 20, "doorOpenAngle": "-0.36 * PI" },
+      "selection": { "outline": "EdgesGeometry, scale 1.025, color #B08A50, opacity 0.95, depthTest false", "clickGuard": "event.delta > 5 ignored; shift/ctrl/meta — additive select" },
+      "drag": { "plane": "horizontal at object Y", "default": "free dragging (snap toggle off by default)", "selectOnStart": "dragging an unselected object selects it first", "finish": "pointerup and pointercancel", "preserveOriginalObject": true, "vertical": "Alt+drag or «По высоте» button; dy=(startClientY-currentClientY)*0.005m, clamped to room height and collision-checked; walk mode uses PageUp/PageDown or Выше/Ниже buttons with 5cm step; Esc exits pointer lock without clearing selection", "interactionHitbox": "invisible bounding box per object for reliable selection of hollow shelves", "previewCenter": "position.y + size.height / 2 for ghosts and SelectionOutline", "ghostValid": { "color": "#5B9B72", "opacity": 0.34 }, "ghostInvalid": { "color": "#B85C50", "opacity": 0.34 }, "previewOpacity": 0.38, "commit": "only when every candidate is valid; undoable" },
+      "initialLayoutMigration": { "corner-1.x": -1.975, "base-2/sink-8.x": -1.25, "hood-22.y": 1.05, "wall-21.z": 0.95, "validation": "all 27 initial placements pass validatePlacement" },
+      "snapping": { "grid": "round to 1/20 m (5 cm)", "defaultOn": false, "wallThreshold": 0.04, "neighborThreshold": 0.04, "neighborRule": "same category only", "clamp": "inside room bounds" },
+      "collision": { "tolerance": 0.005, "ignores": ["hidden objects", "host-child pairs"], "api": "findCollisions returns objects; validatePlacement/getPlacement accept checkCollisions=true", "toggle": "Header toggle «Пересечения вкл./выкл.» passes checkCollisions=false — free placement, room boundaries still enforced", "messages": { "outOfBounds": "Объект выходит за границы помещения", "collision": "Пересечение с «имя» и «имя» (first 2, then «и ещё N»)", "ok": "Можно установить" } },
+      "history": { "undoDepth": 40, "clone": "structuredClone", "autosave": "localStorage forma-editor-active-v1 on every change", "projectsKey": "forma-editor-projects-v1" },
+      "keyboard": { "undo": "Ctrl/Cmd+Z", "redo": "Ctrl+Shift+Z / Ctrl+Y", "delete": "Delete / Backspace", "arrows": "move 0.05 m (Shift 0.1, Alt — без snapping)", "escape": "clear selection/modes", "guard": "ignored in INPUT/TEXTAREA/SELECT" },
+      "export": { "png": "canvas.toDataURL, filename from project name" },
+      "embed": {
+        "api": "mountKitchenEditor(target: HTMLElement | string, options?: { project?: ProjectState; onChange?: (project) => void }): { unmount: () => void; getProject: () => ProjectState | undefined }",
+        "behavior": "throws if container not found; onChange fires on every project change including initial render; getProject returns structuredClone or undefined; unmount disposes React tree",
+        "editorProps": "EditorApp accepts initialProject / onProjectChange; history seeds from initialProject ?? loadActiveProject()",
+        "build": "npm run build:embed = vite build --config vite.embed.config.ts; lib entry src/embed.tsx, name FormaKitchen, target es2022, cssCodeSplit false",
+        "artifacts": ["dist-embed/forma-kitchen-editor.esm.js", "dist-embed/forma-kitchen-editor.umd.js", "dist-embed/forma-kitchen.css"],
+        "hostPage": "embed.html in project root is the dev verification page; iframe isolation allowed for CSS/CSP separation"
+      },
+      "textures": {
+        "kind": "procedural CanvasTexture, generated at runtime (no files)",
+        "shared": { "wrap": "RepeatWrapping", "colorSpace": "srgb", "anisotropy": 4 },
+        "floor": { "fn": "createFloorTexture", "size": 512, "options": ["wood", "tile", "stone"], "repeat": "width/1.5 × depth/1.5", "details": { "wood": "8 plank rows of 64px with staggered seams and grain strokes", "tile": "4×4 grid of 128px tiles with grout lines and diagonal strokes", "stone": "1700 speckles + 9 wavy veins" }, "material": "white base color × map" },
+        "wall": { "fn": "createWallTexture", "size": 256, "options": ["paint", "wallpaper"], "repeat": "width/2 × height/2", "details": { "paint": "500 micro speckles", "wallpaper": "32px vertical stripes + circle ornament" } },
+        "facade": { "fn": "createFacadeTexture", "size": 256, "base": "#E2D8C9", "details": "horizontal grain every 3px, rgba(63,42,25, 0.06+noise·0.09)", "appliedTo": ["facade", "carcass", "color"], "onlyWhen": "object.material === 'wood'", "lifecycle": "map set/removed on material change; dispose on unmount" }
+      },
+      "starterKitchen": { "objectCount": 27, "addedRecently": ["fridge (tall, 1.9m)", "tall pantry", "microwave on countertop"], "builtIns": ["sink hosted by base cabinet", "hob hosted by oven"] },
+      "catalog": { "count": 30, "categories": ["furniture", "appliance", "structure", "decor"], "structureKinds": ["column", "pillar", "niche"], "icons": "inline SVG per kind", "decorativeDoorWindow": false }
+    },
+    "assets": { "raster": "none", "models": "none (parametric primitives only)", "textures": "procedural CanvasTexture at runtime (floor/wall/facade)", "favicon": "SVG (public/favicon.svg)", "verificationScreenshots": "not shipped" }
+  },
+  "components": [
+    {
+      "name": "Catalog Item",
+      "kind": "custom",
+      "refersTo": "catalog-item",
+      "description": "Карточка элемента каталога: латунная иконка-категория, имя, описание и размеры в см; drag-источник и кнопка добавления.",
+      "html": "<button type=\"button\" class=\"ds-catalog-item\"><span class=\"ds-catalog-icon\" aria-hidden=\"true\"></span><span><strong>Нижний шкаф</strong><small>Распашная дверца и столешница</small><em>60 × 62 × 85 см</em></span></button>",
+      "css": ".ds-catalog-item { display: grid; grid-template-columns: 28px 1fr; gap: 9px; align-items: start; padding: 10px 8px; border: 0; border-radius: 3px; background: transparent; color: #191918; font-family: \"Segoe UI\", \"Helvetica Neue\", Arial, sans-serif; text-align: left; cursor: pointer; } .ds-catalog-item:hover { background: rgba(255,255,255,.7); } .ds-catalog-icon { display: block; width: 32px; height: 32px; color: #96794D; opacity: 0.85; } .ds-catalog-item strong { display: block; font-size: 0.75rem; font-weight: 600; } .ds-catalog-item small { display: block; margin-top: 3px; color: #716D65; font-size: 0.65rem; line-height: 1.35; } .ds-catalog-item em { display: block; margin-top: 5px; color: #96794D; font-size: 0.61rem; font-style: normal; font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Tool Button",
+      "kind": "button",
+      "refersTo": "tool-button",
+      "description": "Действие над объектом в панели параметров; опасное действие — danger-вариант с красно-коричневым текстом.",
+      "html": "<button type=\"button\" class=\"ds-tool-button\">Дублировать</button> <button type=\"button\" class=\"ds-tool-button is-danger\">Удалить</button>",
+      "css": ".ds-tool-button { min-height: 34px; padding: 6px 8px; border: 1px solid rgba(25, 25, 24, 0.14); border-radius: 2px; background: transparent; color: #191918; font-family: \"Segoe UI\", \"Helvetica Neue\", Arial, sans-serif; font-size: 0.65rem; cursor: pointer; } .ds-tool-button:hover { background: rgba(255,255,255,.65); border-color: #96794D; } .ds-tool-button.is-danger { color: #9A4E43; }"
+    },
+    {
+      "name": "Tab Button",
+      "kind": "button",
+      "refersTo": "tab-active",
+      "description": "Вкладки панелей (категории каталога, Объект/Помещение, 3D/2D/Прогулка) и мелкие кнопки тулбаров; активная — нижняя латунная черта.",
+      "html": "<button type=\"button\" class=\"ds-tab is-active\">Мебель</button>",
+      "css": ".ds-tab { min-height: 34px; padding: 5px 10px; border: 0; border-bottom: 1px solid transparent; background: transparent; color: #716D65; font-family: \"Segoe UI\", \"Helvetica Neue\", Arial, sans-serif; font-size: 0.7rem; cursor: pointer; } .ds-tab:hover { color: #191918; background: rgba(255,255,255,.5); } .ds-tab.is-active { color: #191918; border-bottom-color: #96794D; }"
+    },
+    {
+      "name": "Number Field",
+      "kind": "input",
+      "refersTo": "field-input",
+      "description": "Числовое поле в сантиметрах: подпись muted + input с нижней границей и tabular-nums.",
+      "html": "<label class=\"ds-number-field\"><span>Длина, см</span><input type=\"number\" value=\"480\" min=\"200\" max=\"1200\" /></label>",
+      "css": ".ds-number-field { display: grid; gap: 5px; margin-bottom: 10px; font-family: \"Segoe UI\", \"Helvetica Neue\", Arial, sans-serif; } .ds-number-field span { color: #716D65; font-size: 0.64rem; } .ds-number-field input { width: 100%; min-height: 33px; padding: 4px 6px; border: 0; border-bottom: 1px solid rgba(25, 25, 24, 0.14); border-radius: 0; background: transparent; color: #191918; font-size: 0.72rem; font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Color Field",
+      "kind": "input",
+      "refersTo": null,
+      "description": "Выбор цвета поверхности: подпись, нативный color-input и hex-код.",
+      "html": "<label class=\"ds-color-field\"><span>Пол</span><input type=\"color\" value=\"#B4A58E\" /><code>#B4A58E</code></label>",
+      "css": ".ds-color-field { display: grid; grid-template-columns: 1fr 34px 66px; align-items: center; gap: 8px; margin-bottom: 9px; font-family: \"Segoe UI\", \"Helvetica Neue\", Arial, sans-serif; } .ds-color-field span { color: #716D65; font-size: 0.65rem; } .ds-color-field input { width: 32px; height: 25px; padding: 0; border: 0; background: transparent; cursor: pointer; } .ds-color-field code { color: #716D65; font-size: 0.6rem; }"
+    },
+    {
+      "name": "Object Row",
+      "kind": "custom",
+      "refersTo": null,
+      "description": "Строка списка объектов проекта: выбор, размеры, скрыть/показать, блокировка и удаление прямо из строки без выделения; удаление очищает replace/swap/preview.",
+      "html": "<div class=\"ds-object-row is-selected\"><button type=\"button\" class=\"ds-object-row-select\"><strong>Шкаф под мойку</strong><small>60 × 62 × 85 см</small></button><button type=\"button\">Скрыть</button><button type=\"button\">Своб.</button><button type=\"button\" title=\"Удалить объект\">Удал.</button></div>",
+      "css": ".ds-object-row { display: grid; grid-template-columns: 1fr auto auto auto; align-items: center; gap: 3px; padding: 3px 0; font-family: \"Segoe UI\", \"Helvetica Neue\", Arial, sans-serif; } .ds-object-row.is-selected { background: #EAE2D3; } .ds-object-row > button { border: 0; background: transparent; color: #716D65; font-size: 0.61rem; cursor: pointer; } .ds-object-row-select { min-width: 0; padding: 7px 5px; text-align: left; color: #191918; } .ds-object-row-select strong { display: block; overflow: hidden; font-size: 0.66rem; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; } .ds-object-row-select small { display: block; margin-top: 2px; color: #716D65; font-size: 0.58rem; }"
+    },
+    {
+      "name": "Placement Status",
+      "kind": "custom",
+      "refersTo": null,
+      "description": "Плашка статуса размещения над сценой: зелёная «можно» / красная «нельзя», белый текст.",
+      "html": "<div class=\"ds-placement-status is-valid\">Можно установить</div>",
+      "css": ".ds-placement-status { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); max-width: calc(100% - 32px); padding: 7px 12px; border-radius: 3px; color: #F8F6F1; font-family: \"Segoe UI\", \"Helvetica Neue\", Arial, sans-serif; font-size: 0.7rem; pointer-events: none; } .ds-placement-status.is-valid { background: rgba(64, 112, 78, .88); } .ds-placement-status.is-invalid { background: rgba(145, 71, 61, .9); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Тихая материальная студия",
+    "overview": "«ФОРМА» — data-driven редактор кухни: вся сцена строится из независимых объектов, которые добавляются из каталога (30 элементов), перетаскиваются, вращаются, редактируются в сантиметрах и сохраняются как проекты в localStorage. Геометрия — только параметрические Three.js-примитивы, внешних моделей и растровых ассетов нет; пол, стены и деревянные фасады покрываются процедурными CanvasTexture (доски/кафель/камень, краска/обои, зерно дерева), выбор которых хранится в проекте.\n\nИнтерфейс — рабочий стол мастерской: тёплая молочная бумага, графитовые чернила, редкая латунь. Три панели: каталог слева, сцена в центре, параметры справа; семантика размещения — зелёный/красный ghost и статус-плашки — единственное допущение цвета вне молочно-графитовой гаммы, строго функционально. Причина блокировки размещения называет объект-препятствие, проверку коллизий можно отключить тогглом «Пересечения», сохраняя границы комнаты, а перетаскивание по умолчанию свободное. Редактор встраивается в мебельные сайты через mountKitchenEditor с автономной ES/UMD-сборкой.",
+    "keyCharacteristics": [
+      "Молочный фон #F3F0E9, панели #F8F6F1, графит #191918, приглушённая латунь #96794D; неон запрещён.",
+      "Системный шрифтовой стек без файлов; весь UI — один гротеск 0.58–0.94rem с tabular-nums для чисел.",
+      "Трёхпанельная сетка 282px / 1fr / 348px, переломы 1180/900/520px; на мобильных сцена первой.",
+      "Зелёный #5B9B72 = можно, красный #B85C50 = нельзя: ghost-подложки, статус-плашки, danger-кнопка.",
+      "Все размеры в UI — сантиметры, внутри сцены — метры; snapping 5 см, порог к стенам/соседям 0.12 м.",
+      "Объектная модель: add/select/drag/rotate/resize/duplicate/replace/swap/hide/lock/open/delete, multi-select, undo/redo 40 шагов, autosave, несколько проектов, PNG-экспорт, спецификация.",
+      "Три режима камеры: орбита, ортографический 2D-план, first-person прогулка (WASD).",
+      "Процедурные текстуры без файлов: доски/кафель/камень для пола, краска/обои для стен, зерно дерева для фасадов; выбор хранится в проекте (floorTexture/wallTexture), старые проекты мигрируют значениями по умолчанию.",
+      "Блокировка размещения называет объект-препятствие («Пересечение с «имя»»); тоггл «Пересечения вкл./выкл.» отключает коллизии, границы комнаты сохраняются.",
+      "Свободное перетаскивание по умолчанию: привязка 5 см опциональна (порог 0.04 м), тоггл «Пересечения» отдельно; перетаскивание выделяет объект, pointercancel завершает drag.",
+      "Встраивание на мебельные сайты: mountKitchenEditor(target, { project?, onChange? }) → { unmount, getProject }; сборка npm run build:embed (ESM + UMD + forma-kitchen.css).",
+      "Стартовый гарнитур — 27 объектов: холодильник, пенал, микроволновка, встроенная техника и мойка."
+    ],
+    "rules": [
+      { "name": "The One Brass Rule", "body": "Латунь — единственный декоративный акцент: черта вкладки, иконка категории, размер элемента, обводка фокуса. Её редкость и есть смысл.", "section": "colors" },
+      { "name": "The Placement-Semantics Rule", "body": "Зелёный #5B9B72 означает «можно установить», красный #B85C50 — «нельзя». Эти цвета не используются ни для чего, кроме семантики размещения; danger #9A4E43 — только для удаления.", "section": "colors" },
+      { "name": "The No-Neon Rule", "body": "Никаких неоновых цветов, частиц и игровых эффектов — только тёплые молочно-графитовые тона и функциональная семантика размещения.", "section": "colors" },
+      { "name": "The System-Stack Rule", "body": "Никаких подключаемых шрифтов — только системный стек. Не добавлять @font-face без отдельного решения.", "section": "typography" },
+      { "name": "The Tabular-Numbers Rule", "body": "Все размеры, координаты и количества — font-variant-numeric: tabular-nums.", "section": "typography" },
+      { "name": "The Scene-First Rule", "body": "На десктопе сцена занимает всю свободную ширину между панелями (minmax(0, 1fr)); на мобильных сцена всегда первая.", "section": "layout" },
+      { "name": "The Flat-Paper Rule", "body": "Интерфейс не поднимается над бумагой: никаких box-shadow. Состояние — тон (highlight) и латунная черта.", "section": "elevation" },
+      { "name": "The Micro-Radius Rule", "body": "Скругления только 2–3px; «пилюли» и крупные радиусы не использовать.", "section": "shapes" }
+    ],
+    "dos": [
+      "Держать трёхпанельную сетку «каталог — сцена — параметры» и тёплую молочно-графитовую палитру с латунью как единственным декоративным акцентом.",
+      "Использовать зелёный/красный строго для семантики размещения: ghost #5B9B72/#B85C50, плашки rgba(64,112,78,.88)/rgba(145,71,61,.9).",
+      "Показывать все размеры и координаты в сантиметрах с tabular-nums, внутри сцены считать в метрах.",
+      "Сохранять плоскость: тон (paper/panel/highlight) + hairline 1px + латунная черта активного состояния.",
+      "Давать каждому действию честную обратную связь через notice-бар (role=status) и блокировать невозможное; сообщения валидации называют объекты-препятствия.",
+      "Останавливать рендер в скрытой вкладке, ограничивать dpr 1.5 и освобождать материалы/геометрии при размонтировании."
+    ],
+    "donts": [
+      "Не подключать внешние 3D-модели и растровые ассеты: геометрия — только примитивы, текстуры — только процедурные CanvasTexture, favicon — SVG; скриншоты проверки в поставку не входят.",
+      "Не добавлять тяжёлые видео, Base64-изображения, чужие логотипы, выдуманные отзывы и цены.",
+      "Не выводить UI за пределы молочно-графитовой гаммы, кроме семантики размещения и danger-удаления.",
+      "Не использовать CSS-тени, градиентные «стеклянные» панели и скругления больше 3px.",
+      "Не превращать редактор в игру: без частиц, неона, аркадной подсветки и авто-вращения сцены.",
+      "Не отключать проверку границ комнаты вместе с коллизиями: тоггл «Пересечения» снимает только столкновения, за пределы комнаты объект выйти не может.",
+      "Не менять контракт встраивания без необходимости: mountKitchenEditor принимает строку или элемент, опциональный project/onChange, возвращает unmount/getProject; стили поставляются отдельным forma-kitchen.css.",
+      "Не терять историю: любое изменение проходит через commit с undo/redo и autosave, новый проект не затирает сохранённые; новые поля проекта (текстуры) мигрируют у старых сохранений значениями по умолчанию."
+    ]
+  }
+}

@@ -1,0 +1,74 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
+## Stack
+
+Vite + React + TypeScript, Three.js, @react-three/fiber and @react-three/drei, as explicitly requested for this greenfield project.
+
+## Users
+
+Visitors of the fictional premium furniture workshop demonstration site who want to explore a kitchen configuration on desktop and mobile devices.
+
+## Product Purpose
+
+Provide a reusable, data-driven 3D kitchen editor for furniture websites. Success is precise object editing, valid placement, reversible actions, persistent projects and a working standalone embed module.
+
+## Positioning
+
+A proportionate, warm, premium kitchen editor built entirely from Three.js geometry rather than external models, with a deliberately restrained furniture-studio interface and a public mount API for host websites.
+
+## Operating Context
+
+The current deliverable is a standalone development and verification page, not the complete workshop website. The future cost-calculation form is outside this stage.
+
+## Capabilities and Constraints
+
+- Start from an editable kitchen or create L-shaped, straight and U-shaped projects without losing undo history.
+- Use a 27-item catalog of furniture, appliances and decor with realistic dimensions.
+- Add, select, drag, rotate, resize, duplicate, replace, hide, lock and delete independent objects.
+- Preview valid and invalid placements with green/red ghosts, grid/wall/neighbour snapping and collision warnings.
+- Swap object positions with validation and move sinks or ovens without duplicate appliances.
+- Move single objects or groups with the mouse or keyboard and edit exact dimensions/coordinates in centimetres.
+- Raise and lower objects with Alt+drag or the dedicated «По высоте» mode; in walk mode use PageUp/PageDown or the «Выше»/«Ниже» buttons while Esc exits pointer lock without clearing selection. Add columns, wall protrusions and pilasters for non-rectangular rooms and use invisible interaction boxes for reliable selection of open shelves.
+- Edit room dimensions, door/window positions, surface colours, materials and lighting.
+- Switch between orbit, orthographic 2D and first-person walk modes.
+- Save multiple projects in localStorage, autosave changes, export PNG and generate a quantity/size specification.
+- Select one of six facade finishes and one of four countertop finishes with smooth material transitions.
+- Use procedural wood planks, tile and stone for the floor, paint or wallpaper for the walls, and wood grain for wooden facades; textures are generated at runtime and persist in the project.
+- See which named object blocks placement and optionally disable collision checks for free placement while room boundaries remain enforced.
+- Use precise free dragging by default with optional 5 cm snapping, reduced magnetic threshold and drag undo; center previews and selection outlines on the actual cabinet body and keep the original object mounted during drag so pointer capture is never lost.
+- Migrate the original 27-object layout to remove wall violations and appliance/cabinet intersections, so every initial position is valid for dragging back.
+- Delete any object directly from the project list without first selecting it, including dependent built-in appliances.
+- Open a complete editable starter kitchen with 27 objects including tall fridge, pantry, microwave and built-in appliances.
+- Distinguish catalog items with inline SVG icons and avoid decorative door/window placeholders in the scene and room panel.
+- Embed the editor into furniture websites through `mountKitchenEditor`, initial project and `onChange` callback, `getProject` and `unmount`, using standalone ES/UMD builds from `npm run build:embed`.
+- Orbit and zoom within bounded camera limits and reset the camera.
+- Respect reduced-motion preferences and stop optional automatic rotation after the first interaction.
+- Limit device pixel ratio and pause rendering while the tab is inactive.
+- Release Three.js resources and provide loading and no-WebGL states.
+- Avoid horizontal overflow at a mobile viewport of 390 px.
+- Do not use heavy videos, Base64 images, external kitchen models, real testimonials, invented orders, or third-party logos.
+
+## Brand Commitments
+
+The fictional brand is «ФОРМА», a premium furniture workshop. The required visual constraints are warm milk background `#F3F0E9`, graphite text `#191918`, muted brass accents, large restrained typography, no neon colours, and no game-like effects.
+
+## Evidence on Hand
+
+Only the user's functional and visual brief. There are no real customer, project, pricing, or testimonial assets to display.
+
+## Product Principles
+
+- Present believable furniture geometry and materials before decoration.
+- Keep the interface subordinate to the 3D kitchen.
+- Make every visible control perform a real, understandable action.
+- Preserve accessibility, mobile usability, and rendering performance.
+
+## Accessibility & Inclusion
+
+Respect `prefers-reduced-motion`, provide keyboard-operable interface controls, readable contrast, and a static fallback when WebGL is unavailable.
