@@ -117,6 +117,68 @@ input, select { color: var(--ink); }
 .specification-table strong { font-weight: 500; white-space: nowrap; }
 .specification-table .spec-total { font-weight: 600; }
 
+.is-simple .editor-workspace { grid-template-columns: 320px minmax(0, 1fr); }
+.is-simple .parameters-panel { display: none; }
+.editor-mode-button { border-bottom: 1px solid var(--brass) !important; color: var(--ink) !important; white-space: nowrap; }
+.simple-guide { position: relative; min-height: 100%; padding-bottom: 52px; }
+.simple-heading { display: grid; gap: 5px; padding: 22px 18px 18px; }
+.simple-heading strong { font-size: 1rem; font-weight: 600; }
+.simple-heading span { color: var(--muted); font-size: 0.68rem; }
+.simple-steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 0 10px 14px; border-bottom: 1px solid var(--line); }
+.simple-steps button { display: grid; justify-items: center; gap: 5px; min-width: 0; padding: 4px 1px; border: 0; border-bottom: 1px solid transparent; background: transparent; color: var(--muted); font-size: 0.56rem; }
+.simple-steps button span { display: grid; place-items: center; width: 20px; height: 20px; border: 1px solid var(--line); border-radius: 50%; font-size: 0.58rem; font-variant-numeric: tabular-nums; }
+.simple-steps button.is-active { color: var(--ink); border-bottom-color: var(--brass); }
+.simple-steps button.is-active span, .simple-steps button.is-done span { border-color: var(--brass); background: var(--brass); color: var(--paper); }
+.simple-content { padding: 18px; }
+.simple-content section > h2 { margin: 0 0 8px; font-size: 0.95rem; font-weight: 600; }
+.simple-content section > h3 { margin: 22px 0 9px; font-size: 0.75rem; font-weight: 600; }
+.simple-content section > p { margin: 0 0 18px; color: var(--muted); font-size: 0.68rem; line-height: 1.5; }
+.simple-number { display: grid; grid-template-columns: 1fr 110px; align-items: center; gap: 12px; min-height: 52px; border-bottom: 1px solid var(--line); }
+.simple-number > span { color: var(--muted); font-size: 0.7rem; }
+.simple-number div { display: flex; align-items: baseline; gap: 5px; }
+.simple-number input { width: 100%; min-width: 0; padding: 6px 3px; border: 0; border-bottom: 1px solid var(--brass); background: transparent; text-align: right; font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+.simple-number small { color: var(--muted); font-size: 0.62rem; }
+.simple-primary { width: 100%; min-height: 42px; margin-top: 18px; padding: 9px 12px; border: 1px solid var(--brass); border-radius: 2px; background: var(--brass); color: var(--paper); font-size: 0.72rem; font-weight: 600; }
+.simple-primary:hover { background: #80653F; }
+.simple-layouts { display: grid; gap: 8px; }
+.simple-layouts button { display: grid; grid-template-columns: 58px 1fr; gap: 3px 12px; align-items: center; min-height: 76px; padding: 10px; border: 1px solid var(--line); border-radius: 3px; background: transparent; text-align: left; }
+.simple-layouts button:hover { border-color: var(--brass); background: rgba(255,255,255,.55); }
+.simple-layouts strong { font-size: 0.76rem; }
+.simple-layouts small { grid-column: 2; color: var(--muted); font-size: 0.62rem; line-height: 1.35; }
+.layout-symbol { position: relative; grid-row: 1 / 3; width: 52px; height: 40px; }
+.layout-symbol i { position: absolute; display: none; background: var(--brass); }
+.layout-straight i:first-child { display: block; inset: 2px 0 auto; height: 7px; }
+.layout-l i:first-child { display: block; inset: 2px auto auto 0; width: 7px; height: 36px; }
+.layout-l i:nth-child(2) { display: block; inset: 2px 0 auto; height: 7px; }
+.layout-u i:first-child { display: block; inset: 2px auto auto 0; width: 7px; height: 36px; }
+.layout-u i:nth-child(2) { display: block; inset: 2px 0 auto; height: 7px; }
+.layout-u i:nth-child(3) { display: block; inset: 2px 0 auto auto; width: 7px; height: 36px; }
+.simple-modules { display: grid; }
+.simple-modules button { display: grid; grid-template-columns: 30px 1fr 18px; align-items: center; gap: 10px; min-height: 54px; padding: 7px 2px; border: 0; border-bottom: 1px solid var(--line); background: transparent; text-align: left; }
+.simple-modules button:hover { color: var(--brass); }
+.simple-modules svg { width: 28px; height: 28px; color: var(--brass); }
+.simple-modules strong { display: block; font-size: 0.69rem; font-weight: 600; }
+.simple-modules small { display: block; margin-top: 3px; color: var(--muted); font-size: 0.59rem; }
+.simple-modules b { color: var(--brass); font-size: 1rem; font-weight: 400; text-align: center; }
+.simple-palettes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.simple-palettes button { display: flex; align-items: center; gap: 8px; min-height: 42px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 3px; background: transparent; text-align: left; }
+.simple-palettes button > span { width: 24px; height: 24px; border: 1px solid rgba(25,25,24,.12); }
+.simple-palettes strong { font-size: 0.64rem; font-weight: 500; }
+.simple-palettes button.is-selected, .simple-countertops button.is-selected { border-color: var(--brass); background: #EAE2D3; }
+.simple-countertops { display: grid; gap: 6px; }
+.simple-countertops button { display: flex; align-items: center; gap: 9px; min-height: 38px; padding: 5px 7px; border: 1px solid var(--line); border-radius: 3px; background: transparent; font-size: 0.65rem; }
+.simple-countertops button > span { width: 26px; height: 24px; border: 1px solid rgba(25,25,24,.12); }
+.simple-finish-actions { display: grid; gap: 7px; }
+.simple-finish-actions .simple-primary { margin-top: 0; }
+.simple-finish-actions > button:not(.simple-primary) { min-height: 40px; border: 1px solid var(--line); border-radius: 2px; background: transparent; font-size: 0.68rem; }
+.simple-finish-actions > button:hover { border-color: var(--brass); }
+.simple-tip { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.66rem; line-height: 1.5; }
+.simple-back { position: absolute; bottom: 16px; left: 18px; padding: 5px 0; border: 0; background: transparent; color: var(--muted); font-size: 0.66rem; }
+.simple-selection { position: absolute; left: 14px; bottom: 14px; display: flex; align-items: center; gap: 4px; max-width: calc(100% - 28px); padding: 5px 7px; border: 1px solid var(--line); background: var(--panel); }
+.simple-selection strong { max-width: 170px; overflow: hidden; padding: 0 6px; font-size: 0.66rem; text-overflow: ellipsis; white-space: nowrap; }
+.simple-selection button { min-height: 30px; padding: 4px 7px; border: 0; background: transparent; color: var(--brass); font-size: 0.62rem; white-space: nowrap; }
+.simple-selection button:last-child { color: #9A4E43; }
+
 @media (max-width: 1180px) {
   .editor-workspace { grid-template-columns: 242px minmax(0, 1fr) 310px; }
   .editor-brand span { display: none; }

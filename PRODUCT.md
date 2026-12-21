@@ -28,7 +28,7 @@ The current deliverable is a standalone development and verification page, not t
 
 ## Capabilities and Constraints
 
-- Start from an editable kitchen or create L-shaped, straight and U-shaped projects without losing undo history.
+- Start in a guided simple mode: room dimensions, layout, modules, coordinated materials and saving. Switch to the full editor at any point without losing project state, or start from an editable kitchen and create L-shaped, straight and U-shaped projects without losing undo history.
 - Use a 36-item catalog of furniture, appliances and decor with realistic dimensions, including one/two-door cabinets, mixed drawer/door modules, lift-up fronts and a ventilated boiler cabinet with an embedded boiler.
 - Add, select, drag, rotate, resize, duplicate, replace, hide, lock and delete independent objects.
 - Preview valid and invalid placements with green/red ghosts, grid/wall/neighbour snapping and collision warnings. Use subtle alignment guides for cabinet centres, edges, fronts, bottom and countertop height, with close-range seam joining and a separate free-placement option.

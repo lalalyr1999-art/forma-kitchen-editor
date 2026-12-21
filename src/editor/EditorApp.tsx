@@ -4,6 +4,9 @@ import { CatalogIcon } from './CatalogIcon';
 import { createInitialProject, createObjectId, loadProjectList, persistProjectInList } from './project';
 import { getPlacement, validatePlacement } from './placement';
 import { useProjectHistory } from './useProjectHistory';
+import { SimpleGuide } from './SimpleGuide';
+import type { SimplePalette } from './SimpleGuide';
+import type { KitchenLayout } from '../modules';
 import type { CameraMode, CatalogItem, KitchenObject, MaterialId, ObjectCategory, ProjectState, RoomConfig } from './types';
 import './editor.css';
 
@@ -86,6 +89,7 @@ export default function EditorApp({ initialProject, onProjectChange }: EditorApp
   const [swapFirstId, setSwapFirstId] = useState<string | null>(null);
   const [projects, setProjects] = useState<ProjectState[]>(loadProjectList);
   const [rightTab, setRightTab] = useState<'object' | 'room'>('object');
+  const [simpleMode, setSimpleMode] = useState(true);
   const selected = useMemo(() => project.objects.filter(object => selectedIds.includes(object.id)), [project.objects, selectedIds]);
   const selectedOne = selected.length === 1 ? selected[0] : null;
   const selectedHost = selectedOne?.hostId ? project.objects.find(object => object.id === selectedOne.hostId) : null;
@@ -346,6 +350,35 @@ export default function EditorApp({ initialProject, onProjectChange }: EditorApp
     setNotice('HD-изображение кухни сохранено');
   };
 
+  const startSimpleLayout = useCallback((layout: KitchenLayout) => {
+    commit(current => ({ ...createInitialProject(layout), room: current.room }));
+    setSelectedIds([]);
+    setNotice('Базовая кухня готова. Добавьте или переместите модули');
+  }, [commit]);
+
+  const applyPalette = useCallback((palette: SimplePalette) => {
+    commit(current => ({
+      ...current,
+      objects: current.objects.map(object => object.category === 'furniture' ? {
+        ...object,
+        material: palette.material,
+        color: palette.color,
+        carcassColor: palette.color,
+        facadeColor: palette.color,
+        countertopColor: palette.countertop,
+      } : object),
+    }));
+    setNotice(`Применена палитра «${palette.name}»`);
+  }, [commit]);
+
+  const applyCountertop = useCallback((color: string) => {
+    commit(current => ({
+      ...current,
+      objects: current.objects.map(object => object.category === 'furniture' ? { ...object, countertopColor: color } : object),
+    }));
+    setNotice('Цвет столешницы изменён');
+  }, [commit]);
+
   const specification = useMemo(() => {
     const groups = new Map<string, { name: string; count: number; size: [number, number, number] }>();
     project.objects.forEach(object => {
@@ -358,18 +391,23 @@ export default function EditorApp({ initialProject, onProjectChange }: EditorApp
   }, [project.objects]);
 
   return (
-    <div className="editor-page">
+    <div className={`editor-page${simpleMode ? ' is-simple' : ''}`}>
       <header className="editor-header">
         <div className="editor-brand"><strong>ФОРМА</strong><span>редактор кухни</span></div>
         <div className="history-controls">
           <button type="button" onClick={undo} disabled={!canUndo} title="Отменить">Отмена</button>
           <button type="button" onClick={redo} disabled={!canRedo} title="Повторить">Повтор</button>
-          <button type="button" className={snap ? 'is-active' : ''} onClick={() => setSnap(value => !value)}>Привязка {snap ? 'вкл.' : 'выкл.'}</button>
-          <button type="button" className={collisionCheck ? 'is-active' : ''} onClick={() => setCollisionCheck(value => !value)}>Пересечения {collisionCheck ? 'вкл.' : 'выкл.'}</button>
+          {!simpleMode && <>
+            <button type="button" className={snap ? 'is-active' : ''} onClick={() => setSnap(value => !value)}>Привязка {snap ? 'вкл.' : 'выкл.'}</button>
+            <button type="button" className={collisionCheck ? 'is-active' : ''} onClick={() => setCollisionCheck(value => !value)}>Пересечения {collisionCheck ? 'вкл.' : 'выкл.'}</button>
+          </>}
         </div>
         <div className="project-controls">
-          <input aria-label="Название проекта" value={project.name} onChange={event => commit(current => ({ ...current, name: event.target.value }))} />
-          <button type="button" onClick={saveNamed}>Сохранить</button>
+          <button type="button" className="editor-mode-button" onClick={() => setSimpleMode(value => !value)}>{simpleMode ? 'Полный редактор' : 'Простой режим'}</button>
+          {!simpleMode && <>
+            <input aria-label="Название проекта" value={project.name} onChange={event => commit(current => ({ ...current, name: event.target.value }))} />
+            <button type="button" onClick={saveNamed}>Сохранить</button>
+          </>}
           <select aria-label="Загрузить проект" value="" onChange={event => {
             const saved = projects.find(item => item.id === event.target.value);
             if (saved) {
@@ -397,43 +435,57 @@ export default function EditorApp({ initialProject, onProjectChange }: EditorApp
 
       <div className="editor-workspace">
         <aside className="catalog-panel">
-          <div className="panel-heading"><span>Каталог</span><small>{CATALOG.length} элементов</small></div>
-          <div className="catalog-tabs">
-            {([['furniture', 'Мебель'], ['appliance', 'Техника'], ['structure', 'Конструкции'], ['decor', 'Декор']] as const).map(([id, label]) => (
-              <button key={id} type="button" className={category === id ? 'is-active' : ''} onClick={() => setCategory(id)}>{label}</button>
-            ))}
-          </div>
-          {replacingId && <div className="replace-banner">Выберите замену. Наведите на вариант для предпросмотра.<button type="button" onClick={() => { setReplacingId(null); setPreview(null); }}>Отмена</button></div>}
-          <div className="catalog-list">
-            {CATALOG.filter(item => item.category === category).map(item => (
-              <button
-                type="button"
-                className="catalog-item"
-                key={item.kind}
-                draggable
-                onDragStart={event => event.dataTransfer.setData('application/x-forma-kitchen', item.kind)}
-                onClick={() => replacingId ? applyReplacement(item) : addObject(item.kind)}
-                onMouseEnter={() => replacingId && previewReplacement(item)}
-                onMouseLeave={() => setPreview(null)}
-              >
-                <span className="catalog-item-icon" aria-hidden="true"><CatalogIcon kind={item.kind} /></span>
-                <span><strong>{item.name}</strong><small>{item.description}</small><em>{Math.round(item.size[0] * 100)} × {Math.round(item.size[2] * 100)} × {Math.round(item.size[1] * 100)} см</em></span>
-              </button>
-            ))}
-          </div>
-          <p className="catalog-help">Перетащите элемент в сцену или нажмите на него. Встраиваемая техника использует выбранный шкаф как основу. Колонны и выступы редактируются так же, как мебель.</p>
+          {simpleMode ? (
+            <SimpleGuide
+              project={project}
+              onRoom={updateRoom}
+              onLayout={startSimpleLayout}
+              onAdd={addObject}
+              onPalette={applyPalette}
+              onCountertop={applyCountertop}
+              onSave={saveNamed}
+              onExport={exportImage}
+              onAdvanced={() => setSimpleMode(false)}
+            />
+          ) : <>
+            <div className="panel-heading"><span>Каталог</span><small>{CATALOG.length} элементов</small></div>
+            <div className="catalog-tabs">
+              {([['furniture', 'Мебель'], ['appliance', 'Техника'], ['structure', 'Конструкции'], ['decor', 'Декор']] as const).map(([id, label]) => (
+                <button key={id} type="button" className={category === id ? 'is-active' : ''} onClick={() => setCategory(id)}>{label}</button>
+              ))}
+            </div>
+            {replacingId && <div className="replace-banner">Выберите замену. Наведите на вариант для предпросмотра.<button type="button" onClick={() => { setReplacingId(null); setPreview(null); }}>Отмена</button></div>}
+            <div className="catalog-list">
+              {CATALOG.filter(item => item.category === category).map(item => (
+                <button
+                  type="button"
+                  className="catalog-item"
+                  key={item.kind}
+                  draggable
+                  onDragStart={event => event.dataTransfer.setData('application/x-forma-kitchen', item.kind)}
+                  onClick={() => replacingId ? applyReplacement(item) : addObject(item.kind)}
+                  onMouseEnter={() => replacingId && previewReplacement(item)}
+                  onMouseLeave={() => setPreview(null)}
+                >
+                  <span className="catalog-item-icon" aria-hidden="true"><CatalogIcon kind={item.kind} /></span>
+                  <span><strong>{item.name}</strong><small>{item.description}</small><em>{Math.round(item.size[0] * 100)} × {Math.round(item.size[2] * 100)} × {Math.round(item.size[1] * 100)} см</em></span>
+                </button>
+              ))}
+            </div>
+            <p className="catalog-help">Перетащите элемент в сцену или нажмите на него. Встраиваемая техника использует выбранный шкаф как основу. Колонны и выступы редактируются так же, как мебель.</p>
+          </>}
         </aside>
 
         <main className="scene-panel">
           <div className="scene-toolbar">
             <div className="camera-tabs">
-              {([['orbit', '3D'], ['top', '2D план'], ['design', 'Проектирование'], ['walk', 'Прогулка']] as const).map(([mode, label]) => (
+              {([['orbit', '3D'], ['top', '2D план'], ['design', 'Проектирование'], ['walk', 'Прогулка']] as const).filter(([mode]) => !simpleMode || mode !== 'walk').map(([mode, label]) => (
                 <button key={mode} type="button" className={cameraMode === mode ? 'is-active' : ''} onClick={() => changeCameraMode(mode)}>{label}</button>
               ))}
             </div>
             <div className="scene-actions">
               <button type="button" onClick={() => setResetKey(key => key + 1)}>Сбросить камеру</button>
-              <button type="button" onClick={exportImage}>Скачать HD PNG</button>
+              {!simpleMode && <button type="button" onClick={exportImage}>Скачать HD PNG</button>}
             </div>
           </div>
           <div
@@ -468,7 +520,13 @@ export default function EditorApp({ initialProject, onProjectChange }: EditorApp
               </Suspense>
             ) : <div className="webgl-fallback">Для редактора требуется WebGL. Каталог и спецификация доступны в другом браузере.</div>}
             {!sceneReady && webgl && <div className="editor-loading">Загружаем редактор…</div>}
-            <div className={`vertical-hint${cameraMode === 'design' ? ' design-hint' : ''}`}>{cameraMode === 'design' ? 'Схема сверху · все размеры в сантиметрах' : 'Alt + перетаскивание — изменить высоту'}</div>
+            {!simpleMode && <div className={`vertical-hint${cameraMode === 'design' ? ' design-hint' : ''}`}>{cameraMode === 'design' ? 'Схема сверху · все размеры в сантиметрах' : 'Alt + перетаскивание — изменить высоту'}</div>}
+            {simpleMode && selectedOne && <div className="simple-selection">
+              <strong>{selectedOne.name}</strong>
+              <button type="button" onClick={() => updateObject(selectedOne.id, { rotation: (selectedOne.rotation + 90) % 360 })}>Повернуть</button>
+              <button type="button" onClick={() => updateObject(selectedOne.id, { open: !selectedOne.open })}>{selectedOne.open ? 'Закрыть' : 'Открыть'}</button>
+              <button type="button" onClick={() => removeObjects([selectedOne.id])}>Удалить</button>
+            </div>}
           </div>
           <div className="editor-notice" role="status">{notice}</div>
         </main>
