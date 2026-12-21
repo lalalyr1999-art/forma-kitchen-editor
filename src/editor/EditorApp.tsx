@@ -90,6 +90,10 @@ export default function EditorApp({ initialProject, onProjectChange }: EditorApp
   const selectedOne = selected.length === 1 ? selected[0] : null;
   const selectedHost = selectedOne?.hostId ? project.objects.find(object => object.id === selectedOne.hostId) : null;
   const handleReady = useCallback(() => setSceneReady(true), []);
+  const changeCameraMode = useCallback((mode: CameraMode) => {
+    if (mode !== 'walk' && document.pointerLockElement) document.exitPointerLock();
+    setCameraMode(mode);
+  }, []);
 
   const updateObject = useCallback((id: string, patch: Partial<KitchenObject>) => {
     commit(current => ({ ...current, objects: current.objects.map(object => object.id === id ? { ...object, ...patch } : object) }));
@@ -419,8 +423,8 @@ export default function EditorApp({ initialProject, onProjectChange }: EditorApp
         <main className="scene-panel">
           <div className="scene-toolbar">
             <div className="camera-tabs">
-              {([['orbit', '3D'], ['top', '2D план'], ['walk', 'Прогулка']] as const).map(([mode, label]) => (
-                <button key={mode} type="button" className={cameraMode === mode ? 'is-active' : ''} onClick={() => setCameraMode(mode)}>{label}</button>
+              {([['orbit', '3D'], ['top', '2D план'], ['design', 'Проектирование'], ['walk', 'Прогулка']] as const).map(([mode, label]) => (
+                <button key={mode} type="button" className={cameraMode === mode ? 'is-active' : ''} onClick={() => changeCameraMode(mode)}>{label}</button>
               ))}
             </div>
             <div className="scene-actions">

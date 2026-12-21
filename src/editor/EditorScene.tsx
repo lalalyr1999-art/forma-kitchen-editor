@@ -84,10 +84,10 @@ function CameraControls({ mode, resetKey, disabled, room }: CameraControlsProps)
     if (resetKey > 0) controls.current?.reset();
   }, [resetKey]);
   if (mode === 'walk') return <WalkControls room={room} />;
-  if (mode === 'top') {
+  if (mode === 'top' || mode === 'design') {
     return (
-      <OrthographicCamera makeDefault position={[0, 10, 0.01]} zoom={62} near={0.01} far={100}>
-        <OrbitControls makeDefault target={[0, 0, 0]} enableRotate={false} enablePan minDistance={4} maxDistance={14} />
+      <OrthographicCamera makeDefault position={[0, 10, 0.01]} zoom={mode === 'design' ? 58 : 62} near={0.01} far={100}>
+        <OrbitControls makeDefault target={[0, 0, 0]} enableRotate={false} enablePan={mode === 'design'} minDistance={4} maxDistance={14} />
       </OrthographicCamera>
     );
   }

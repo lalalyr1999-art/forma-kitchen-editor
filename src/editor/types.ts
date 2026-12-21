@@ -1,6 +1,6 @@
 export type ObjectCategory = 'furniture' | 'appliance' | 'decor' | 'structure';
 export type MaterialId = 'wood' | 'matte' | 'gloss' | 'stone' | 'metal' | 'glass';
-export type CameraMode = 'orbit' | 'top' | 'walk';
+export type CameraMode = 'orbit' | 'top' | 'walk' | 'design';
 
 export interface KitchenObject {
   id: string;
