@@ -76,6 +76,8 @@ input, select { color: var(--ink); }
 .walk-hint { position: absolute; left: 14px; bottom: 14px; padding: 6px 9px; background: rgba(243,240,233,.85); color: var(--muted); font-size: 0.65rem; pointer-events: none; }
 .webgl-fallback { height: 100%; display: grid; place-content: center; padding: 30px; color: var(--muted); text-align: center; }
 .vertical-hint { position: absolute; right: 14px; bottom: 14px; padding: 6px 9px; background: rgba(243,240,233,.85); color: var(--muted); font-size: 0.65rem; pointer-events: none; }
+.plan-dimension-label { display: block; padding: 2px 5px; border: 1px solid rgba(113,109,101,.22); background: #F8F6F1; color: var(--muted); font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; font-size: 0.68rem; line-height: 1.25; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.design-hint { inset: 14px auto auto 14px; }
 
 .parameters-tabs { padding-top: 12px; }
 .room-parameters, .object-parameters { padding: 15px 16px; }

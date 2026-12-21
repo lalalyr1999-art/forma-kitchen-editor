@@ -463,7 +463,7 @@ export default function EditorApp({ initialProject, onProjectChange }: EditorApp
               </Suspense>
             ) : <div className="webgl-fallback">Для редактора требуется WebGL. Каталог и спецификация доступны в другом браузере.</div>}
             {!sceneReady && webgl && <div className="editor-loading">Загружаем редактор…</div>}
-            <div className="vertical-hint">Alt + перетаскивание — изменить высоту</div>
+            <div className={`vertical-hint${cameraMode === 'design' ? ' design-hint' : ''}`}>{cameraMode === 'design' ? 'Схема сверху · все размеры в сантиметрах' : 'Alt + перетаскивание — изменить высоту'}</div>
           </div>
           <div className="editor-notice" role="status">{notice}</div>
         </main>

@@ -36,7 +36,8 @@ The current deliverable is a standalone development and verification page, not t
 - Move single objects or groups with the mouse or keyboard and edit exact dimensions/coordinates in centimetres.
 - Raise and lower objects with Alt+drag or the dedicated «По высоте» mode; in walk mode use PageUp/PageDown or the «Выше»/«Ниже» buttons while Esc exits pointer lock without clearing selection. Add columns, wall protrusions and pilasters for non-rectangular rooms and use invisible interaction boxes for reliable selection of open shelves.
 - Edit room dimensions, door/window positions, surface colours, materials and lighting.
-- Switch between orbit, orthographic 2D and first-person walk modes.
+- Switch between orbit, orthographic 2D, top-down design and first-person walk modes; leaving walk automatically releases pointer lock for editing.
+- Try the public demo at https://lalalyr1999-art.github.io/forma-kitchen-editor/ and publish updates through the gh-pages branch.
 - Save multiple projects in localStorage, autosave changes, export PNG and generate a quantity/size specification.
 - Select one of six facade finishes and one of four countertop finishes with smooth material transitions.
 - Use procedural wood planks, tile and stone for the floor, paint or wallpaper for the walls, and wood grain for wooden facades; textures are generated at runtime and persist in the project.
