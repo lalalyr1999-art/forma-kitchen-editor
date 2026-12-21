@@ -1,5 +1,5 @@
 export type ObjectCategory = 'furniture' | 'appliance' | 'decor' | 'structure';
-export type MaterialId = 'wood' | 'matte' | 'gloss' | 'stone' | 'metal' | 'glass';
+export type MaterialId = 'wood' | 'matte' | 'gloss' | 'stone' | 'metal' | 'glass' | 'laminate' | 'lacquer' | 'acrylic' | 'veneer' | 'concrete' | 'ceramic';
 export type CameraMode = 'orbit' | 'top' | 'walk' | 'design';
 
 export interface KitchenObject {
@@ -65,8 +65,14 @@ export interface CatalogItem {
   description: string;
 }
 
+export interface AlignmentGuide {
+  axis: 'x' | 'y' | 'z';
+  value: number;
+}
+
 export interface Placement {
   position: [number, number, number];
   valid: boolean;
   message: string;
+  guides?: AlignmentGuide[];
 }

@@ -1,4 +1,4 @@
-import type { KitchenObject, Placement, RoomConfig } from './types';
+import type { AlignmentGuide, KitchenObject, Placement, RoomConfig } from './types';
 
 export function footprint(object: KitchenObject, position = object.position) {
   const quarterTurn = Math.abs(object.rotation % 180) === 90;
@@ -58,33 +58,63 @@ export function getPlacement(object: KitchenObject, desired: [number, number, nu
   position[0] = Math.max(-roomW / 2 + width / 2, Math.min(roomW / 2 - width / 2, position[0]));
   position[2] = Math.max(-roomD / 2 + depth / 2, Math.min(roomD / 2 - depth / 2, position[2]));
 
+  const guides: AlignmentGuide[] = [];
+  const threshold = snap ? 0.04 : 0.018;
   if (snap) {
-    const threshold = 0.04;
     if (Math.abs(position[0] + roomW / 2 - width / 2) < threshold) position[0] = -roomW / 2 + width / 2;
     if (Math.abs(position[0] - roomW / 2 + width / 2) < threshold) position[0] = roomW / 2 - width / 2;
     if (Math.abs(position[2] + roomD / 2 - depth / 2) < threshold) position[2] = -roomD / 2 + depth / 2;
     if (Math.abs(position[2] - roomD / 2 + depth / 2) < threshold) position[2] = roomD / 2 - depth / 2;
+  }
 
-    for (const other of objects) {
-      if (other.id === object.id || ignoreIds.includes(other.id) || other.hidden) continue;
-      if (other.category !== object.category) continue;
-      const b = footprint(other);
-      const a = footprint(object, position);
-      const verticalOverlap = Math.abs(a.z - b.z) < (a.depth + b.depth) / 2;
-      const horizontalOverlap = Math.abs(a.x - b.x) < (a.width + b.width) / 2;
-      if (verticalOverlap) {
-        const left = b.x - (a.width + b.width) / 2;
-        const right = b.x + (a.width + b.width) / 2;
-        if (Math.abs(position[0] - left) < threshold) position[0] = left;
-        if (Math.abs(position[0] - right) < threshold) position[0] = right;
+  for (const other of objects) {
+    if (other.id === object.id || ignoreIds.includes(other.id) || other.hidden) continue;
+    if (other.category !== object.category) continue;
+    const b = footprint(other);
+    const a = footprint(object, position);
+    const verticalOverlap = Math.abs(a.z - b.z) < (a.depth + b.depth) / 2 + threshold;
+    const horizontalOverlap = Math.abs(a.x - b.x) < (a.width + b.width) / 2 + threshold;
+    if (verticalOverlap) {
+      const left = b.x - (a.width + b.width) / 2;
+      const right = b.x + (a.width + b.width) / 2;
+      if (Math.abs(position[0] - left) < threshold) {
+        position[0] = left;
+        guides.push({ axis: 'x', value: b.x - b.width / 2 });
       }
-      if (horizontalOverlap) {
-        const back = b.z - (a.depth + b.depth) / 2;
-        const front = b.z + (a.depth + b.depth) / 2;
-        if (Math.abs(position[2] - back) < threshold) position[2] = back;
-        if (Math.abs(position[2] - front) < threshold) position[2] = front;
+      if (Math.abs(position[0] - right) < threshold) {
+        position[0] = right;
+        guides.push({ axis: 'x', value: b.x + b.width / 2 });
+      }
+      if (Math.abs(position[0] - b.x) < threshold) {
+        position[0] = b.x;
+        guides.push({ axis: 'x', value: b.x });
+      }
+      if (Math.abs(position[2] - b.z) < threshold) {
+        position[2] = b.z;
+        guides.push({ axis: 'z', value: b.z });
+      }
+      const bottomDelta = position[1] - other.position[1];
+      const topDelta = position[1] + object.size[1] - other.position[1] - other.size[1];
+      if (Math.abs(bottomDelta) < threshold) {
+        position[1] = other.position[1];
+        guides.push({ axis: 'y', value: other.position[1] });
+      } else if (Math.abs(topDelta) < threshold) {
+        position[1] = other.position[1] + other.size[1] - object.size[1];
+        guides.push({ axis: 'y', value: other.position[1] + other.size[1] });
+      }
+    }
+    if (horizontalOverlap) {
+      const back = b.z - (a.depth + b.depth) / 2;
+      const front = b.z + (a.depth + b.depth) / 2;
+      if (Math.abs(position[2] - back) < threshold) {
+        position[2] = back;
+        guides.push({ axis: 'z', value: b.z - b.depth / 2 });
+      }
+      if (Math.abs(position[2] - front) < threshold) {
+        position[2] = front;
+        guides.push({ axis: 'z', value: b.z + b.depth / 2 });
       }
     }
   }
-  return { position, ...validatePlacement(object, position, objects, room, ignoreIds, checkCollisions) };
+  return { position, guides, ...validatePlacement(object, position, objects, room, ignoreIds, checkCollisions) };
 }

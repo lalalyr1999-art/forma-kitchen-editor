@@ -1,9 +1,14 @@
 import type { CatalogItem, KitchenObject } from './types';
 
 export const CATALOG: CatalogItem[] = [
-  { kind: 'base', name: 'Нижний шкаф', category: 'furniture', size: [0.6, 0.85, 0.62], defaultY: 0, supportsOpen: true, description: 'Распашная дверца и столешница' },
+  { kind: 'base', name: 'Нижний шкаф', category: 'furniture', size: [0.6, 0.85, 0.62], defaultY: 0, supportsOpen: true, description: 'Одна распашная дверца и столешница' },
+  { kind: 'base-double', name: 'Шкаф с двумя дверцами', category: 'furniture', size: [0.8, 0.85, 0.62], defaultY: 0, supportsOpen: true, description: 'Две распашные дверцы и столешница' },
+  { kind: 'base-mixed', name: 'Шкаф с ящиком и дверцей', category: 'furniture', size: [0.6, 0.85, 0.62], defaultY: 0, supportsOpen: true, description: 'Верхний ящик и нижняя дверца' },
   { kind: 'drawers', name: 'Шкаф с ящиками', category: 'furniture', size: [0.6, 0.85, 0.62], defaultY: 0, supportsOpen: true, description: 'Три выдвижных ящика' },
-  { kind: 'wall', name: 'Навесной шкаф', category: 'furniture', size: [0.6, 0.72, 0.36], defaultY: 1.5, supportsOpen: true, wallMounted: true, description: 'Монтаж на стену' },
+  { kind: 'wall', name: 'Навесной шкаф', category: 'furniture', size: [0.6, 0.72, 0.36], defaultY: 1.5, supportsOpen: true, wallMounted: true, description: 'Одна распашная дверца' },
+  { kind: 'wall-double', name: 'Навесной шкаф с двумя дверцами', category: 'furniture', size: [0.8, 0.72, 0.36], defaultY: 1.5, supportsOpen: true, wallMounted: true, description: 'Две распашные дверцы' },
+  { kind: 'wall-lift', name: 'Шкаф с подъёмным фасадом', category: 'furniture', size: [0.8, 0.72, 0.36], defaultY: 1.5, supportsOpen: true, wallMounted: true, description: 'Фасад поднимается вверх' },
+  { kind: 'boiler-cabinet', name: 'Шкаф для скрытия котла', category: 'furniture', size: [0.7, 2.2, 0.45], defaultY: 0, supportsOpen: true, wallMounted: false, description: 'Дверца с вентиляционной решёткой' },
   { kind: 'tall', name: 'Шкаф-пенал', category: 'furniture', size: [0.6, 2.1, 0.62], defaultY: 0, supportsOpen: true, description: 'Высокий корпус с полками' },
   { kind: 'ceiling', name: 'Шкаф до потолка', category: 'furniture', size: [0.6, 2.4, 0.62], defaultY: 0, supportsOpen: true, description: 'Высота подгоняется под помещение' },
   { kind: 'corner', name: 'Угловой шкаф', category: 'furniture', size: [0.85, 0.85, 0.65], defaultY: 0, supportsOpen: true, description: 'Для угловой композиции' },
@@ -21,6 +26,7 @@ export const CATALOG: CatalogItem[] = [
   { kind: 'hob', name: 'Варочная панель', category: 'appliance', size: [0.72, 0.04, 0.5], defaultY: 0.95, builtIn: true, description: 'Четыре конфорки' },
   { kind: 'oven', name: 'Духовой шкаф', category: 'appliance', size: [0.75, 0.85, 0.62], defaultY: 0, builtIn: true, description: 'Встраиваемый модуль' },
   { kind: 'hood', name: 'Вытяжка', category: 'appliance', size: [0.6, 0.45, 0.5], defaultY: 1.05, wallMounted: true, description: 'Над варочной панелью' },
+  { kind: 'boiler', name: 'Настенный котёл', category: 'appliance', size: [0.5, 0.75, 0.28], defaultY: 1.0, builtIn: true, wallMounted: true, description: 'Размещается внутри шкафа с вентиляцией' },
   { kind: 'microwave', name: 'Микроволновая печь', category: 'appliance', size: [0.55, 0.35, 0.42], defaultY: 0.45, builtIn: true, description: 'Встраиваемая или на полке' },
   { kind: 'coffee', name: 'Кофемашина', category: 'appliance', size: [0.34, 0.35, 0.32], defaultY: 0.95, description: 'Настольная техника' },
   { kind: 'dishwasher', name: 'Посудомоечная машина', category: 'appliance', size: [0.6, 0.85, 0.62], defaultY: 0, builtIn: true, description: 'Встраиваемый модуль' },

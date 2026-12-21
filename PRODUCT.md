@@ -29,17 +29,17 @@ The current deliverable is a standalone development and verification page, not t
 ## Capabilities and Constraints
 
 - Start from an editable kitchen or create L-shaped, straight and U-shaped projects without losing undo history.
-- Use a 27-item catalog of furniture, appliances and decor with realistic dimensions.
+- Use a 36-item catalog of furniture, appliances and decor with realistic dimensions, including one/two-door cabinets, mixed drawer/door modules, lift-up fronts and a ventilated boiler cabinet with an embedded boiler.
 - Add, select, drag, rotate, resize, duplicate, replace, hide, lock and delete independent objects.
-- Preview valid and invalid placements with green/red ghosts, grid/wall/neighbour snapping and collision warnings.
+- Preview valid and invalid placements with green/red ghosts, grid/wall/neighbour snapping and collision warnings. Use subtle alignment guides for cabinet centres, edges, fronts, bottom and countertop height, with close-range seam joining and a separate free-placement option.
 - Swap object positions with validation and move sinks or ovens without duplicate appliances.
 - Move single objects or groups with the mouse or keyboard and edit exact dimensions/coordinates in centimetres.
 - Raise and lower objects with Alt+drag or the dedicated «По высоте» mode; in walk mode use PageUp/PageDown or the «Выше»/«Ниже» buttons while Esc exits pointer lock without clearing selection. Add columns, wall protrusions and pilasters for non-rectangular rooms and use invisible interaction boxes for reliable selection of open shelves.
 - Edit room dimensions, door/window positions, surface colours, materials and lighting.
 - Switch between orbit, orthographic 2D, top-down design and first-person walk modes; leaving walk automatically releases pointer lock for editing.
 - Try the public demo at https://lalalyr1999-art.github.io/forma-kitchen-editor/ and publish updates through the gh-pages branch.
-- Save multiple projects in localStorage, autosave changes, export PNG and generate a quantity/size specification.
-- Select one of six facade finishes and one of four countertop finishes with smooth material transitions.
+- Save multiple projects in localStorage, autosave changes, generate a quantity/size specification and export a clean HD PNG at up to 2.5× pixel ratio with 4096px shadow maps and selection outlines temporarily hidden.
+- Select one of twelve facade materials: wood, veneer, laminate, matte MDF, gloss, lacquer, acrylic, stone, ceramic, concrete, metal and glass, with smooth colour and material transitions.
 - Use procedural wood planks, tile and stone for the floor, paint or wallpaper for the walls, and wood grain for wooden facades; textures are generated at runtime and persist in the project.
 - See which named object blocks placement and optionally disable collision checks for free placement while room boundaries remain enforced.
 - Use precise free dragging by default with optional 5 cm snapping, reduced magnetic threshold and drag undo; center previews and selection outlines on the actual cabinet body and keep the original object mounted during drag so pointer capture is never lost.

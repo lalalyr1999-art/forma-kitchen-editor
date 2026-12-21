@@ -15,6 +15,12 @@ function surfaceValues(id: MaterialId) {
     stone: { roughness: 0.34, metalness: 0.03 },
     metal: { roughness: 0.26, metalness: 0.78 },
     glass: { roughness: 0.08, metalness: 0.12 },
+    laminate: { roughness: 0.58, metalness: 0.01 },
+    lacquer: { roughness: 0.22, metalness: 0.04 },
+    acrylic: { roughness: 0.12, metalness: 0.06 },
+    veneer: { roughness: 0.52, metalness: 0.01 },
+    concrete: { roughness: 0.86, metalness: 0 },
+    ceramic: { roughness: 0.3, metalness: 0.02 },
   }[id];
 }
 
@@ -45,7 +51,7 @@ function useObjectMaterials(object: KitchenObject) {
     Object.assign(materials.carcass, surfaceValues(object.material));
     Object.assign(materials.color, surfaceValues(object.material));
     [materials.facade, materials.carcass, materials.color].forEach(material => {
-      const texture = object.material === 'wood' ? grain : null;
+      const texture = object.material === 'wood' || object.material === 'veneer' ? grain : null;
       if (material.map !== texture) {
         material.map = texture;
         material.needsUpdate = true;
@@ -87,13 +93,14 @@ interface DoorProps {
   open: boolean;
   material: THREE.Material;
   handle: THREE.Material;
+  flip?: boolean;
 }
 
-function Door({ x, y, z, width, height, open, material, handle }: DoorProps) {
+function Door({ x, y, z, width, height, open, material, handle, flip = false }: DoorProps) {
   return (
-    <group position={[x - width / 2, y, z]} rotation={[0, open ? -Math.PI * 0.36 : 0, 0]}>
-      <Part position={[width / 2, 0, 0]} size={[width, height, 0.032]} material={material} />
-      <Part position={[width * 0.5, height * 0.37, 0.028]} size={[Math.min(0.28, width * 0.55), 0.014, 0.022]} material={handle} />
+    <group position={[flip ? x + width / 2 : x - width / 2, y, z]} rotation={[0, open ? (flip ? 1 : -1) * Math.PI * 0.36 : 0, 0]}>
+      <Part position={[flip ? -width / 2 : width / 2, 0, 0]} size={[width, height, 0.032]} material={material} />
+      <Part position={[(flip ? -1 : 1) * width * 0.5, height * 0.37, 0.028]} size={[Math.min(0.28, width * 0.55), 0.014, 0.022]} material={handle} />
     </group>
   );
 }
@@ -107,6 +114,27 @@ function ObjectGeometry({ object, materials }: ObjectGeometryProps) {
   const [w, h, d] = object.size;
   const z = d / 2;
   switch (object.kind) {
+    case 'base-double':
+      return (
+        <>
+          <Part position={[0, h / 2, 0]} size={[w, h - 0.08, d]} material={materials.carcass} />
+          <Part position={[0, h - 0.015, 0]} size={[w + 0.025, 0.055, d + 0.025]} material={materials.countertop} />
+          <Door x={-w / 4} y={h * 0.48} z={z + 0.012} width={w / 2 - 0.012} height={h - 0.16} open={object.open} material={materials.facade} handle={materials.handle} />
+          <Door x={w / 4} y={h * 0.48} z={z + 0.012} width={w / 2 - 0.012} height={h - 0.16} open={object.open} material={materials.facade} handle={materials.handle} flip />
+        </>
+      );
+    case 'base-mixed':
+      return (
+        <>
+          <Part position={[0, h / 2, 0]} size={[w, h - 0.08, d]} material={materials.carcass} />
+          <Part position={[0, h - 0.015, 0]} size={[w + 0.025, 0.055, d + 0.025]} material={materials.countertop} />
+          <group position={[0, 0, object.open ? 0.18 : 0]}>
+            <Part position={[0, h * 0.76, z + 0.012]} size={[w - 0.018, h * 0.22, 0.032]} material={materials.facade} />
+            <Part position={[0, h * 0.82, z + 0.04]} size={[Math.min(0.3, w * 0.5), 0.014, 0.022]} material={materials.handle} />
+          </group>
+          <Door x={0} y={h * 0.34} z={z + 0.012} width={w - 0.018} height={h * 0.58} open={object.open} material={materials.facade} handle={materials.handle} />
+        </>
+      );
     case 'base':
     case 'corner':
     case 'island':
@@ -118,17 +146,51 @@ function ObjectGeometry({ object, materials }: ObjectGeometryProps) {
           <Door x={0} y={h * 0.48} z={z + 0.012} width={w - 0.025} height={h - 0.16} open={object.open} material={materials.facade} handle={materials.handle} />
         </>
       );
-    case 'drawers':
+    case 'drawers': {
+      const drawerHeight = (h - 0.16) / 3;
       return (
         <>
-          <Part position={[0, h / 2, 0]} size={[w, h - 0.08, d]} material={materials.facade} />
+          <Part position={[0, h / 2, 0]} size={[w, h - 0.08, d]} material={materials.carcass} />
           <Part position={[0, h - 0.015, 0]} size={[w + 0.025, 0.055, d + 0.025]} material={materials.countertop} />
-          {[0.25, 0.5, 0.75].map((level, index) => (
-            <group key={level} position={[0, 0, object.open && index === 0 ? 0.2 : 0]}>
-              <Part position={[0, h * level, z + 0.012]} size={[w - 0.025, h * 0.23, 0.032]} material={materials.facade} />
-              <Part position={[0, h * level + 0.06, z + 0.04]} size={[Math.min(0.3, w * 0.5), 0.014, 0.022]} material={materials.handle} />
-            </group>
-          ))}
+          {[0, 1, 2].map(index => {
+            const centerY = 0.08 + drawerHeight * (index + 0.5);
+            return (
+              <group key={index} position={[0, 0, object.open && index === 2 ? 0.2 : 0]}>
+                <Part position={[0, centerY, z + 0.012]} size={[w - 0.018, drawerHeight - 0.004, 0.032]} material={materials.facade} />
+                <Part position={[0, centerY + drawerHeight * 0.22, z + 0.04]} size={[Math.min(0.3, w * 0.5), 0.014, 0.022]} material={materials.handle} />
+              </group>
+            );
+          })}
+        </>
+      );
+    }
+    case 'wall-double':
+      return (
+        <>
+          <Part position={[0, h / 2, 0]} size={[w, h, d]} material={materials.carcass} />
+          <Door x={-w / 4} y={h / 2} z={z + 0.01} width={w / 2 - 0.012} height={h - 0.035} open={object.open} material={materials.facade} handle={materials.handle} />
+          <Door x={w / 4} y={h / 2} z={z + 0.01} width={w / 2 - 0.012} height={h - 0.035} open={object.open} material={materials.facade} handle={materials.handle} flip />
+        </>
+      );
+    case 'wall-lift':
+      return (
+        <>
+          <Part position={[0, h / 2, 0]} size={[w, h, d]} material={materials.carcass} />
+          <group position={[0, h - 0.018, z + 0.01]} rotation={[object.open ? -Math.PI * 0.42 : 0, 0, 0]}>
+            <Part position={[0, -(h - 0.035) / 2, 0]} size={[w - 0.018, h - 0.035, 0.032]} material={materials.facade} />
+            <Part position={[0, -h + 0.09, 0.028]} size={[Math.min(0.32, w * 0.5), 0.014, 0.022]} material={materials.handle} />
+          </group>
+        </>
+      );
+    case 'boiler-cabinet':
+      return (
+        <>
+          <Part position={[0, h / 2, -d / 2 + 0.018]} size={[w, h, 0.036]} material={materials.carcass} />
+          {[-1, 1].map(side => <Part key={side} position={[side * (w / 2 - 0.018), h / 2, 0]} size={[0.036, h, d]} material={materials.carcass} />)}
+          <Part position={[0, h - 0.018, 0]} size={[w, 0.036, d]} material={materials.carcass} />
+          <Part position={[0, 0.018, 0]} size={[w, 0.036, d]} material={materials.carcass} />
+          <Door x={0} y={h / 2} z={z + 0.01} width={w - 0.025} height={h - 0.04} open={object.open} material={materials.facade} handle={materials.handle} />
+          {!object.open && Array.from({ length: 6 }, (_, index) => <Part key={index} position={[0, 0.16 + index * 0.035, z + 0.032]} size={[w * 0.62, 0.012, 0.012]} material={materials.dark} />)}
         </>
       );
     case 'wall':
@@ -215,6 +277,15 @@ function ObjectGeometry({ object, materials }: ObjectGeometryProps) {
           {[[-0.18, -0.12], [0.18, -0.12], [-0.18, 0.12], [0.18, 0.12]].map(([x, z], index) => (
             <mesh key={index} position={[x, 0.027, z]} rotation={[-Math.PI / 2, 0, 0]} material={materials.steel}><ringGeometry args={[0.065, 0.074, 24]} /></mesh>
           ))}
+        </>
+      );
+    case 'boiler':
+      return (
+        <>
+          <Part position={[0, h / 2, 0]} size={[w, h, d]} material={materials.color} />
+          <Part position={[0, h * 0.68, z + 0.015]} size={[w * 0.5, h * 0.14, 0.02]} material={materials.dark} />
+          <Part position={[0, h * 0.36, z + 0.015]} size={[w * 0.64, 0.025, 0.02]} material={materials.steel} />
+          {[-0.14, 0, 0.14].map(x => <Cylinder key={x} position={[x, -0.07, 0]} radius={0.018} height={0.14} material={materials.steel} />)}
         </>
       );
     case 'oven':
@@ -328,7 +399,7 @@ export function SelectionOutline({ object }: { object: KitchenObject }) {
   const edges = useMemo(() => new THREE.EdgesGeometry(geometry), [geometry]);
   useEffect(() => () => { geometry.dispose(); edges.dispose(); }, [geometry, edges]);
   return (
-    <lineSegments position={[object.position[0], object.position[1] + object.size[1] / 2, object.position[2]]} rotation={[0, -object.rotation * Math.PI / 180, 0]} scale={[1.025, 1.025, 1.025]}>
+    <lineSegments name="selection-outline" position={[object.position[0], object.position[1] + object.size[1] / 2, object.position[2]]} rotation={[0, -object.rotation * Math.PI / 180, 0]} scale={[1.025, 1.025, 1.025]}>
       <primitive object={edges} attach="geometry" />
       <lineBasicMaterial color="#B08A50" depthTest={false} transparent opacity={0.95} />
     </lineSegments>

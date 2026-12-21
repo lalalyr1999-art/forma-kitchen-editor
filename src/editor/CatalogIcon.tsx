@@ -35,8 +35,14 @@ export function CatalogIcon({ kind }: CatalogIconProps) {
 
   const icons: Record<string, ReactElement> = {
     base: cabinet,
+    'base-double': cabinet,
+    'base-mixed': drawers,
     corner: cabinet,
     wall: cabinet,
+    'wall-double': cabinet,
+    'wall-lift': cabinet,
+    'boiler-cabinet': tall,
+    boiler: small,
     drawers,
     tall: tall,
     ceiling: tall,

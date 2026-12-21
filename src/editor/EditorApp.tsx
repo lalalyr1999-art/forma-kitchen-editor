@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CATALOG, createObjectFromCatalog } from './catalog';
 import { CatalogIcon } from './CatalogIcon';
 import { createInitialProject, createObjectId, loadProjectList, persistProjectInList } from './project';
@@ -89,6 +89,10 @@ export default function EditorApp({ initialProject, onProjectChange }: EditorApp
   const selected = useMemo(() => project.objects.filter(object => selectedIds.includes(object.id)), [project.objects, selectedIds]);
   const selectedOne = selected.length === 1 ? selected[0] : null;
   const selectedHost = selectedOne?.hostId ? project.objects.find(object => object.id === selectedOne.hostId) : null;
+  const exportScene = useRef<(() => string | null) | null>(null);
+  const registerExporter = useCallback((exporter: (() => string | null) | null) => {
+    exportScene.current = exporter;
+  }, []);
   const handleReady = useCallback(() => setSceneReady(true), []);
   const changeCameraMode = useCallback((mode: CameraMode) => {
     if (mode !== 'walk' && document.pointerLockElement) document.exitPointerLock();
@@ -336,10 +340,10 @@ export default function EditorApp({ initialProject, onProjectChange }: EditorApp
     const canvas = document.querySelector('canvas');
     if (!canvas) return;
     const link = document.createElement('a');
-    link.href = canvas.toDataURL('image/png');
+    link.href = exportScene.current?.() ?? canvas.toDataURL('image/png');
     link.download = `${project.name.replace(/[\\/:*?"<>|]/g, '-') || 'kitchen'}.png`;
     link.click();
-    setNotice('Изображение кухни сохранено');
+    setNotice('HD-изображение кухни сохранено');
   };
 
   const specification = useMemo(() => {
@@ -429,7 +433,7 @@ export default function EditorApp({ initialProject, onProjectChange }: EditorApp
             </div>
             <div className="scene-actions">
               <button type="button" onClick={() => setResetKey(key => key + 1)}>Сбросить камеру</button>
-              <button type="button" onClick={exportImage}>Экспорт PNG</button>
+              <button type="button" onClick={exportImage}>Скачать HD PNG</button>
             </div>
           </div>
           <div
@@ -459,6 +463,7 @@ export default function EditorApp({ initialProject, onProjectChange }: EditorApp
                   onSelect={selectObject}
                   onMoveObjects={moveObjects}
                   onReady={handleReady}
+                  onRegisterExport={registerExporter}
                 />
               </Suspense>
             ) : <div className="webgl-fallback">Для редактора требуется WebGL. Каталог и спецификация доступны в другом браузере.</div>}
@@ -523,7 +528,7 @@ export default function EditorApp({ initialProject, onProjectChange }: EditorApp
               </details>
               <details className="parameter-section" open>
                 <summary>Материалы и состояние</summary>
-                <label className="select-field"><span>Материал</span><select value={selectedOne.material} onChange={event => updateObject(selectedOne.id, { material: event.target.value as MaterialId })}><option value="wood">Дерево</option><option value="matte">Матовый</option><option value="gloss">Глянец</option><option value="stone">Камень</option><option value="metal">Металл</option><option value="glass">Стекло</option></select></label>
+                <label className="select-field"><span>Материал</span><select value={selectedOne.material} onChange={event => updateObject(selectedOne.id, { material: event.target.value as MaterialId })}><option value="wood">Дерево</option><option value="veneer">Шпон</option><option value="laminate">Ламинат / ЛДСП</option><option value="matte">Матовый МДФ</option><option value="gloss">Глянец</option><option value="lacquer">Эмаль</option><option value="acrylic">Акрил</option><option value="stone">Камень</option><option value="ceramic">Керамика</option><option value="concrete">Бетон</option><option value="metal">Металл</option><option value="glass">Стекло</option></select></label>
                 <ColorField label="Основной цвет" value={selectedOne.color} onChange={value => updateObject(selectedOne.id, { color: value })} />
                 <ColorField label="Корпус" value={selectedOne.carcassColor} onChange={value => updateObject(selectedOne.id, { carcassColor: value })} />
                 <ColorField label="Фасады" value={selectedOne.facadeColor} onChange={value => updateObject(selectedOne.id, { facadeColor: value })} />

@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { EditorObject, SelectionOutline } from './EditorObject';
 import { getPlacement } from './placement';
 import { createFloorTexture, createWallTexture } from './textures';
-import type { CameraMode, KitchenObject, Placement, ProjectState, RoomConfig } from './types';
+import type { AlignmentGuide, CameraMode, KitchenObject, Placement, ProjectState, RoomConfig } from './types';
 
 interface RoomProps {
   room: RoomConfig;
@@ -237,11 +237,71 @@ function WalkControls({ room }: { room: RoomConfig }) {
   return <PointerLockControls makeDefault />;
 }
 
+function AlignmentGuides({ guides, room }: { guides: AlignmentGuide[]; room: RoomConfig }) {
+  const unique = guides.filter((guide, index) => guides.findIndex(item => item.axis === guide.axis && Math.abs(item.value - guide.value) < 0.001) === index);
+  return (
+    <group>
+      {unique.map((guide, index) => {
+        const roomWidth = room.width / 100;
+        const roomDepth = room.depth / 100;
+        const points: PlanPoint[] = guide.axis === 'x'
+          ? [[guide.value, 0.07, -roomDepth / 2], [guide.value, 0.07, roomDepth / 2]]
+          : guide.axis === 'z'
+            ? [[-roomWidth / 2, 0.07, guide.value], [roomWidth / 2, 0.07, guide.value]]
+            : [[-roomWidth / 2, guide.value, 0], [roomWidth / 2, guide.value, 0]];
+        return <Line key={`${guide.axis}-${index}`} points={points} color="#B08A50" lineWidth={1.4} dashed dashSize={0.08} gapSize={0.045} />;
+      })}
+    </group>
+  );
+}
+
 interface Candidate {
   object: KitchenObject;
   placement: Placement;
 }
 
+
+function ExportBridge({ register }: { register: (exporter: (() => string | null) | null) => void }) {
+  const { gl, scene, camera, size } = useThree();
+  useEffect(() => {
+    register(() => {
+      const ratio = gl.getPixelRatio();
+      const shadows: { shadow: THREE.LightShadow; size: number }[] = [];
+      const selection: THREE.Object3D[] = [];
+      scene.traverse(object => {
+        if (object instanceof THREE.DirectionalLight) shadows.push({ shadow: object.shadow, size: object.shadow.mapSize.x });
+        if (object.name === 'selection-outline') selection.push(object);
+      });
+      selection.forEach(object => { object.visible = false; });
+      try {
+        const shadowSize = Math.min(4096, gl.capabilities.maxTextureSize);
+        shadows.forEach(({ shadow }) => {
+          shadow.mapSize.setScalar(shadowSize);
+          shadow.map?.dispose();
+          shadow.map = null;
+        });
+        gl.setPixelRatio(Math.min(2.5, Math.max(2, window.devicePixelRatio * 2)));
+        gl.setSize(size.width, size.height, false);
+        gl.render(scene, camera);
+        return gl.domElement.toDataURL('image/png');
+      } catch {
+        return null;
+      } finally {
+        selection.forEach(object => { object.visible = true; });
+        shadows.forEach(({ shadow, size }) => {
+          shadow.mapSize.setScalar(size);
+          shadow.map?.dispose();
+          shadow.map = null;
+        });
+        gl.setPixelRatio(ratio);
+        gl.setSize(size.width, size.height, false);
+        gl.render(scene, camera);
+      }
+    });
+    return () => register(null);
+  }, [camera, gl, register, scene, size.height, size.width]);
+  return null;
+}
 
 interface EditorSceneProps {
   project: ProjectState;
@@ -256,9 +316,10 @@ interface EditorSceneProps {
   onSelect: (object: KitchenObject, additive: boolean) => void;
   onMoveObjects: (updates: { id: string; position: [number, number, number] }[]) => void;
   onReady: () => void;
+  onRegisterExport: (exporter: (() => string | null) | null) => void;
 }
 
-export function EditorScene({ project, selectedIds, snap, collisionCheck, verticalDrag = false, cameraMode, resetKey, isVisible, preview, onSelect, onMoveObjects, onReady }: EditorSceneProps) {
+export function EditorScene({ project, selectedIds, snap, collisionCheck, verticalDrag = false, cameraMode, resetKey, isVisible, preview, onSelect, onMoveObjects, onReady, onRegisterExport }: EditorSceneProps) {
   const [candidates, setCandidates] = useState<Candidate[]>([]);
   const drag = useRef<{ plane: THREE.Plane; point: THREE.Vector3; objects: KitchenObject[]; vertical: boolean; clientY: number } | null>(null);
   const dragging = candidates.length > 0;
@@ -353,6 +414,7 @@ export function EditorScene({ project, selectedIds, snap, collisionCheck, vertic
               <meshStandardMaterial color={candidate.placement.valid ? '#5B9B72' : '#B85C50'} transparent opacity={0.34} depthWrite={false} />
             </mesh>
           ))}
+          {dragging && <AlignmentGuides guides={candidates.flatMap(candidate => candidate.placement.guides ?? [])} room={project.room} />}
           {preview && (
             <mesh position={[preview.object.position[0], preview.object.position[1] + preview.object.size[1] / 2, preview.object.position[2]]} rotation={[0, -preview.object.rotation * Math.PI / 180, 0]}>
               <boxGeometry args={preview.object.size} />
@@ -367,6 +429,7 @@ export function EditorScene({ project, selectedIds, snap, collisionCheck, vertic
           </Environment>
         </Suspense>
         <CameraControls mode={cameraMode} resetKey={resetKey} disabled={dragging} room={project.room} />
+        <ExportBridge register={onRegisterExport} />
       </Canvas>
       {status && <div className={`placement-status${valid && preview?.valid !== false ? ' is-valid' : ' is-invalid'}`}>{status}</div>}
       {cameraMode === 'walk' && <div className="walk-hint">WASD / стрелки — движение · PageUp/PageDown — высота объекта · Esc — выход</div>}

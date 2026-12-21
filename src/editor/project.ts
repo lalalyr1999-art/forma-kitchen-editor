@@ -28,24 +28,24 @@ export function createInitialProject(layout: KitchenLayout = 'l'): ProjectState 
   const z = -1.85;
   add('corner', [-1.975, 0, z]);
   add('base', [-1.25, 0, z], { name: 'Шкаф под мойку' });
-  add('drawers', [-0.45, 0, z]);
-  add('oven', [0.325, 0, z]);
-  add('base', [1, 0, z]);
-  add('base', [1.725, 0, z]);
-  add('base', [2.275, 0, z], { size: [0.25, 0.85, 0.62], name: 'Торцевая панель' });
+  add('drawers', [-0.65, 0, z]);
+  add('oven', [0.025, 0, z]);
+  add('base', [0.7, 0, z]);
+  add('base', [1.3, 0, z]);
+  add('base', [1.725, 0, z], { size: [0.25, 0.85, 0.62], name: 'Торцевая панель' });
   add('sink', [-1.25, 0.94, z], { hostId: 'base-2' });
-  add('hob', [0.325, 0.95, z], { hostId: 'oven-4' });
+  add('hob', [0.025, 0.95, z], { hostId: 'oven-4' });
 
   if (layout !== 'straight') {
-    add('drawers', [-2.075, 0, -1.075], { rotation: 90 });
-    add('base', [-2.075, 0, -0.2], { rotation: 90 });
-    add('base', [-2.075, 0, 0.6], { rotation: 90 });
-    add('base', [-2.075, 0, 1.225], { rotation: 90, size: [0.5, 0.85, 0.62] });
+    add('drawers', [-2.075, 0, -1.225], { rotation: 90 });
+    add('base', [-2.075, 0, -0.625], { rotation: 90 });
+    add('base', [-2.075, 0, 0], { rotation: 90 });
+    add('base', [-2.075, 0, 0.55], { rotation: 90, size: [0.5, 0.85, 0.62] });
   }
   if (layout === 'u') {
-    add('drawers', [2.075, 0, -1.075], { rotation: -90 });
-    add('base', [2.075, 0, -0.2], { rotation: -90 });
-    add('base', [2.075, 0, 0.6], { rotation: -90 });
+    add('drawers', [2.075, 0, -1.225], { rotation: -90 });
+    add('base', [2.075, 0, -0.625], { rotation: -90 });
+    add('base', [2.075, 0, 0], { rotation: -90 });
   }
 
   const upper = [
@@ -54,19 +54,19 @@ export function createInitialProject(layout: KitchenLayout = 'l'): ProjectState 
   upper.forEach(([x, width]) => add('wall', [x, 1.5, -1.985], { size: [width, 0.72, 0.36] }));
   if (layout !== 'straight') {
     add('wall', [-2.185, 1.5, -0.6], { rotation: 90, size: [0.8, 0.72, 0.36] });
-    add('wall', [-2.185, 1.5, 0.2], { rotation: 90, size: [0.7, 0.72, 0.36] });
-    add('wall', [-2.185, 1.5, 0.95], { rotation: 90, size: [0.6, 0.72, 0.36] });
+    add('wall', [-2.185, 1.5, 0.15], { rotation: 90, size: [0.7, 0.72, 0.36] });
+    add('wall', [-2.185, 1.5, 0.8], { rotation: 90, size: [0.6, 0.72, 0.36] });
   }
   if (layout === 'u') {
     add('wall', [2.185, 1.5, -0.6], { rotation: -90, size: [0.8, 0.72, 0.36] });
-    add('wall', [2.185, 1.5, 0.2], { rotation: -90, size: [0.7, 0.72, 0.36] });
+    add('wall', [2.185, 1.5, 0.15], { rotation: -90, size: [0.7, 0.72, 0.36] });
   }
-  add('hood', [0.325, 1.05, -1.85]);
-  add('coffee', [1.65, 0.95, -1.85]);
-  add('microwave', [1.15, 0.95, -1.85]);
+  add('hood', [0.025, 1.05, -1.85]);
+  add('coffee', [1.35, 0.95, -1.85]);
+  add('microwave', [0.9, 0.95, -1.85]);
   add('fridge', [1.95, 0, 1.0]);
-  add('tall', [1.1, 0, 1.0]);
-  add('vase', [-2.04, 0.95, 0.77]);
+  add('tall', [1.3, 0, 1.0]);
+  add('vase', [-2.04, 0.95, 0.55]);
 
   return {
     id: uid(),
@@ -113,8 +113,23 @@ export function loadActiveProject(): ProjectState {
           if ((object.id === 'base-2' || object.id === 'sink-8') && object.position[0] === -1.3) return { ...object, position: [-1.25, object.position[1], object.position[2]] };
           if (object.id === 'hood-22' && object.position[1] === 1.45) return { ...object, position: [object.position[0], 1.05, object.position[2]] };
           if ((object.id === 'wall-19' || object.id === 'wall-23') && object.position[2] === -0.5) return { ...object, position: [object.position[0], object.position[1], -0.6] };
-          if ((object.id === 'wall-20' || object.id === 'wall-24') && object.position[2] === 0.25) return { ...object, position: [object.position[0], object.position[1], 0.2] };
-          if (object.id === 'wall-21' && object.position[2] === 0.85) return { ...object, position: [object.position[0], object.position[1], 0.95] };
+          if ((object.id === 'wall-20' || object.id === 'wall-24') && object.position[2] === 0.25) return { ...object, position: [object.position[0], object.position[1], 0.15] };
+          if (object.id === 'wall-21' && object.position[2] === 0.85) return { ...object, position: [object.position[0], object.position[1], 0.8] };
+          if (object.kind === 'drawers' && object.position[0] === -0.45) return { ...object, position: [-0.65, object.position[1], object.position[2]] };
+          if ((object.kind === 'oven' || object.kind === 'hob' || object.kind === 'hood') && object.position[0] === 0.325) return { ...object, position: [0.025, object.position[1], object.position[2]] };
+          if (object.id === 'base-5' && object.position[0] === 1) return { ...object, position: [0.7, object.position[1], object.position[2]] };
+          if (object.id === 'base-6' && object.position[0] === 1.725) return { ...object, position: [1.3, object.position[1], object.position[2]] };
+          if (object.id === 'base-7' && object.position[0] === 2.275) return { ...object, position: [1.725, object.position[1], object.position[2]] };
+          if (object.kind === 'drawers' && object.position[2] === -1.075) return { ...object, position: [object.position[0], object.position[1], -1.225] };
+          if (object.kind === 'base' && object.position[2] === -0.2) return { ...object, position: [object.position[0], object.position[1], -0.625] };
+          if (object.kind === 'base' && object.position[2] === 0.6) return { ...object, position: [object.position[0], object.position[1], 0] };
+          if (object.kind === 'base' && object.position[2] === 1.225) return { ...object, position: [object.position[0], object.position[1], 0.55] };
+          if (object.kind === 'wall' && object.position[2] === 0.2) return { ...object, position: [object.position[0], object.position[1], 0.15] };
+          if (object.kind === 'wall' && object.position[2] === 0.95) return { ...object, position: [object.position[0], object.position[1], 0.8] };
+          if (object.kind === 'coffee' && object.position[0] === 1.65) return { ...object, position: [1.35, object.position[1], object.position[2]] };
+          if (object.kind === 'microwave' && object.position[0] === 1.15) return { ...object, position: [0.9, object.position[1], object.position[2]] };
+          if (object.kind === 'tall' && object.position[0] === 1.1) return { ...object, position: [1.3, object.position[1], object.position[2]] };
+          if (object.kind === 'vase' && object.position[2] === 0.77) return { ...object, position: [object.position[0], object.position[1], 0.55] };
           return object;
         }),
       };
