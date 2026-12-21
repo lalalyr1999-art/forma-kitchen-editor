@@ -5,3 +5,4 @@ dist-embed/
 .impeccable/review/
 .DS_Store
 *.local
+.deploy-gh-pages/
