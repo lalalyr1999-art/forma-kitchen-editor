@@ -28,8 +28,8 @@ The current deliverable is a standalone development and verification page, not t
 
 ## Capabilities and Constraints
 
-- Start in a guided simple mode: room dimensions, layout, modules, coordinated materials and saving. Switch to the full editor at any point without losing project state, or start from an editable kitchen and create L-shaped, straight and U-shaped projects without losing undo history.
-- Use a 36-item catalog of furniture, appliances and decor with realistic dimensions, including one/two-door cabinets, mixed drawer/door modules, lift-up fronts and a ventilated boiler cabinet with an embedded boiler.
+- Start in a guided simple mode: room dimensions, independent wall runs, ten adaptive ready-made kitchens, modules, coordinated materials, electrical planning and saving. Auto sockets follow appliances, remain editable and do not create false furniture collisions. Modern fronts support flat/frame/fluted details, handleless profiles, push-to-open and electric opening. Switch to the full editor at any point without losing project state. Straight, L-shaped and U-shaped projects support independent back/side run lengths and refitting after size changes, with clear errors when a layout physically does not fit.
+- Use a 52-item catalog of furniture, appliances and decor with realistic dimensions, including one/two-door cabinets, mixed drawer/door modules, lift-up fronts and a ventilated boiler cabinet with an embedded boiler.
 - Add, select, drag, rotate, resize, duplicate, replace, hide, lock and delete independent objects.
 - Preview valid and invalid placements with green/red ghosts, grid/wall/neighbour snapping and collision warnings. Use subtle alignment guides for cabinet centres, edges, fronts, bottom and countertop height, with close-range seam joining and a separate free-placement option.
 - Swap object positions with validation and move sinks or ovens without duplicate appliances.
@@ -52,7 +52,7 @@ The current deliverable is a standalone development and verification page, not t
 - Respect reduced-motion preferences and stop optional automatic rotation after the first interaction.
 - Limit device pixel ratio and pause rendering while the tab is inactive.
 - Release Three.js resources and provide loading and no-WebGL states.
-- Avoid horizontal overflow at a mobile viewport of 390 px. A fixed bottom panel keeps selected-object rotation, opening, dimensions, deletion and the complete catalog accessible without scrolling; the sheet can be dismissed and respects the safe-area inset.
+- Avoid horizontal overflow at a mobile viewport of 390 px. A fixed bottom panel keeps selected-object rotation, opening, dimensions, XYZ coordinates, individual colours, same-place replacement, deletion and the complete catalog accessible without scrolling. Short tap selects an object; a 380ms long press starts touch dragging without stealing camera rotation.
 - Do not use heavy videos, Base64 images, external kitchen models, real testimonials, invented orders, or third-party logos.
 
 ## Brand Commitments

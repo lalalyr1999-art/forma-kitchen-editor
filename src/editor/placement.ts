@@ -10,7 +10,7 @@ export function footprint(object: KitchenObject, position = object.position) {
 export function findCollisions(object: KitchenObject, position: [number, number, number], objects: KitchenObject[], ignoreIds: string[] = []) {
   const a = footprint(object, position);
   return objects.filter(other => {
-    if (other.id === object.id || ignoreIds.includes(other.id) || other.hidden) return false;
+    if (other.id === object.id || ignoreIds.includes(other.id) || other.hidden || other.autoSocket) return false;
     if (object.hostId === other.id || other.hostId === object.id) return false;
     const aBottom = position[1];
     const aTop = aBottom + object.size[1];

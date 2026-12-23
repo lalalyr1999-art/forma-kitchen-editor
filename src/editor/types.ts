@@ -20,6 +20,11 @@ export interface KitchenObject {
   locked: boolean;
   hidden: boolean;
   hostId?: string;
+  frontStyle?: 'flat' | 'frame' | 'fluted';
+  handleStyle?: 'bar' | 'edge' | 'none';
+  openingMechanism?: 'manual' | 'push' | 'electric';
+  autoSocket?: boolean;
+  powerFor?: string;
 }
 
 export interface RoomConfig {
@@ -49,6 +54,10 @@ export interface ProjectState {
   name: string;
   room: RoomConfig;
   objects: KitchenObject[];
+  layout?: 'l' | 'straight' | 'u';
+  runs?: { back: number; side: number };
+  presetId?: string;
+  electrical?: boolean;
 }
 
 export interface CatalogItem {

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { CATALOG } from './catalog';
 import { CatalogIcon } from './CatalogIcon';
-import type { KitchenLayout } from '../modules';
+import { getPresetColor, KITCHEN_PRESETS } from './presets';
 import type { MaterialId, ProjectState, RoomConfig } from './types';
 
 export interface SimplePalette {
@@ -21,12 +21,7 @@ export const SIMPLE_PALETTES: SimplePalette[] = [
   { id: 'concrete', name: 'Бетон', material: 'concrete', color: '#87847E', countertop: '#D0CBC2' },
 ];
 
-const steps = ['Размеры', 'Форма', 'Модули', 'Материалы', 'Готово'];
-const layouts: { id: KitchenLayout; name: string; description: string }[] = [
-  { id: 'straight', name: 'Прямая', description: 'Все шкафы вдоль одной стены' },
-  { id: 'l', name: 'Угловая', description: 'Рабочая зона вдоль двух стен' },
-  { id: 'u', name: 'П-образная', description: 'Максимум хранения вдоль трёх стен' },
-];
+const steps = ['Размеры', 'Вариант', 'Модули', 'Материалы', 'Готово'];
 const moduleKinds = ['base', 'base-double', 'base-mixed', 'drawers', 'wall', 'wall-double', 'wall-lift', 'tall', 'boiler-cabinet', 'sink', 'hob', 'oven', 'dishwasher', 'fridge', 'boiler'];
 const countertops = [
   { id: 'light', name: 'Светлый камень', color: '#D5CEC0' },
@@ -37,7 +32,9 @@ const countertops = [
 interface SimpleGuideProps {
   project: ProjectState;
   onRoom: (patch: Partial<RoomConfig>) => void;
-  onLayout: (layout: KitchenLayout) => void;
+  onRuns: (patch: Partial<{ back: number; side: number }>) => void;
+  onElectrical: (enabled: boolean) => void;
+  onPreset: (id: string) => void;
   onAdd: (kind: string) => void;
   onPalette: (palette: SimplePalette) => void;
   onCountertop: (color: string) => void;
@@ -46,16 +43,16 @@ interface SimpleGuideProps {
   onAdvanced: () => void;
 }
 
-function RoomNumber({ label, value, onChange }: { label: string; value: number; onChange: (value: number) => void }) {
+function RoomNumber({ label, value, onChange, min = 150 }: { label: string; value: number; onChange: (value: number) => void; min?: number }) {
   return (
     <label className="simple-number">
       <span>{label}</span>
-      <div><input type="number" min={150} max={1200} step={10} value={value} onChange={event => onChange(Number(event.target.value))} /><small>см</small></div>
+      <div><input type="number" min={min} max={1200} step={10} value={value} onChange={event => onChange(Number(event.target.value))} /><small>см</small></div>
     </label>
   );
 }
 
-export function SimpleGuide({ project, onRoom, onLayout, onAdd, onPalette, onCountertop, onSave, onExport, onAdvanced }: SimpleGuideProps) {
+export function SimpleGuide({ project, onRoom, onRuns, onElectrical, onPreset, onAdd, onPalette, onCountertop, onSave, onExport, onAdvanced }: SimpleGuideProps) {
   const [step, setStep] = useState(0);
   const [palette, setPalette] = useState<string | null>(null);
   const [countertop, setCountertop] = useState<string | null>(null);
@@ -83,20 +80,24 @@ export function SimpleGuide({ project, onRoom, onLayout, onAdd, onPalette, onCou
             <RoomNumber label="Длина" value={project.room.width} onChange={value => onRoom({ width: value })} />
             <RoomNumber label="Ширина" value={project.room.depth} onChange={value => onRoom({ depth: value })} />
             <RoomNumber label="Высота потолка" value={project.room.height} onChange={value => onRoom({ height: value })} />
-            <button type="button" className="simple-primary" onClick={() => setStep(1)}>Выбрать форму кухни</button>
+            <RoomNumber label={project.layout === 'straight' ? 'Длина кухни' : 'Основная стена'} value={project.runs?.back ?? project.room.width} onChange={value => onRuns({ back: value })} />
+            {project.layout !== 'straight' && <RoomNumber label="Боковая стена" value={project.runs?.side ?? project.room.depth} onChange={value => onRuns({ side: value })} min={80} />}
+            <label className="simple-electric"><input type="checkbox" checked={project.electrical !== false} onChange={event => onElectrical(event.target.checked)} /><span><strong>Спланировать розетки</strong><small>Для плиты, вытяжки, микроволновки и другой техники</small></span></label>
+            <button type="button" className="simple-primary" onClick={() => setStep(1)}>Выбрать готовую кухню</button>
           </section>
         )}
 
         {step === 1 && (
           <section>
-            <h2>Выберите форму</h2>
-            <p>Мы сразу поставим базовый гарнитур. Каждый шкаф потом можно изменить.</p>
-            <div className="simple-layouts">
-              {layouts.map(layout => (
-                <button key={layout.id} type="button" onClick={() => { onLayout(layout.id); setStep(2); }}>
-                  <span className={`layout-symbol layout-${layout.id}`} aria-hidden="true"><i /><i /><i /></span>
-                  <strong>{layout.name}</strong>
-                  <small>{layout.description}</small>
+            <h2>Выберите готовую кухню</h2>
+            <p>Она подстроится под размеры комнаты. Оставьте как есть или поменяйте только нужные элементы.</p>
+            <div className="simple-layouts simple-presets">
+              {KITCHEN_PRESETS.map(preset => (
+                <button key={preset.id} type="button" onClick={() => { onPreset(preset.id); setStep(2); }}>
+                  <span className={`layout-symbol layout-${preset.layout}`} aria-hidden="true"><i /><i /><i /></span>
+                  <strong>{preset.name}</strong>
+                  <small>{preset.description}</small>
+                  <span className="preset-color" style={{ backgroundColor: getPresetColor(preset.id) }} aria-hidden="true" />
                 </button>
               ))}
             </div>
@@ -147,7 +148,7 @@ export function SimpleGuide({ project, onRoom, onLayout, onAdd, onPalette, onCou
         {step === 4 && (
           <section>
             <h2>Ваша кухня готова</h2>
-            <p>{project.room.width} × {project.room.depth} см · {project.objects.length} элементов. Проект сохраняется автоматически в этом браузере.</p>
+            <p>{project.room.width} × {project.room.depth} см · {project.objects.length} элементов · {project.objects.filter(object => object.autoSocket).length} розеток. Проект сохраняется автоматически в этом браузере.</p>
             <div className="simple-finish-actions">
               <button type="button" className="simple-primary" onClick={onExport}>Скачать HD PNG</button>
               <button type="button" onClick={onSave}>Сохранить в список проектов</button>

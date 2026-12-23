@@ -7,7 +7,7 @@ import { useProjectHistory } from './useProjectHistory';
 import { SimpleGuide } from './SimpleGuide';
 import type { SimplePalette } from './SimpleGuide';
 import { MobileObjectControls } from './MobileObjectControls';
-import type { KitchenLayout } from '../modules';
+import { addElectricalPlan, createPresetProject, fitObjects } from './presets';
 import type { CameraMode, CatalogItem, KitchenObject, MaterialId, ObjectCategory, ProjectState, RoomConfig } from './types';
 import './editor.css';
 
@@ -144,7 +144,43 @@ export default function EditorApp({ initialProject, onProjectChange }: EditorApp
   }, [moveObjects, project.objects, project.room, selected, selectedIds, snap]);
 
   const updateRoom = useCallback((patch: Partial<RoomConfig>) => {
-    commit(current => ({ ...current, room: { ...current.room, ...patch } }));
+    commit(current => {
+      const room = { ...current.room, ...patch };
+      if (!current.presetId) return { ...current, room };
+      const objects = current.objects.map(object => ({ ...object, position: [...object.position] as [number, number, number], size: [...object.size] as [number, number, number] }));
+      try {
+        fitObjects(objects, room, current.runs);
+        if (current.electrical !== false) addElectricalPlan(objects, room);
+        return { ...current, room, objects };
+      } catch (error) {
+        setNotice(error instanceof Error ? error.message : 'Гарнитур не помещается в новые размеры');
+        return current;
+      }
+    });
+  }, [commit]);
+
+  const updateRuns = useCallback((patch: Partial<{ back: number; side: number }>) => {
+    commit(current => {
+      const runs = { ...(current.runs ?? { back: current.room.width, side: current.room.depth }), ...patch };
+      const objects = current.objects.map(object => ({ ...object, position: [...object.position] as [number, number, number], size: [...object.size] as [number, number, number] }));
+      try {
+        fitObjects(objects, current.room, runs);
+        if (current.electrical !== false) addElectricalPlan(objects, current.room);
+        return { ...current, runs, objects };
+      } catch (error) {
+        setNotice(error instanceof Error ? error.message : 'Гарнитур не помещается на выбранной длине стены');
+        return current;
+      }
+    });
+  }, [commit]);
+
+  const updateElectrical = useCallback((enabled: boolean) => {
+    commit(current => {
+      const objects = current.objects.map(object => ({ ...object, position: [...object.position] as [number, number, number], size: [...object.size] as [number, number, number] }));
+      if (enabled) addElectricalPlan(objects, current.room);
+      return { ...current, electrical: enabled, objects: enabled ? objects : objects.filter(object => !object.autoSocket) };
+    });
+    setNotice(enabled ? 'Розетки спланированы рядом с техникой' : 'Автоматические розетки скрыты из проекта');
   }, [commit]);
 
   const removeObjects = useCallback((ids: string[]) => {
@@ -288,6 +324,35 @@ export default function EditorApp({ initialProject, onProjectChange }: EditorApp
     setNotice(`Объект заменён на «${item.name}»`);
   }, [commit, project.objects, project.room, replacingId]);
 
+  const replaceSelected = useCallback((kind: string) => {
+    if (!selectedOne) return;
+    const item = CATALOG.find(entry => entry.kind === kind);
+    if (!item) return;
+    const object = {
+      ...createObjectFromCatalog(item, selectedOne.id, selectedOne.position),
+      size: selectedOne.size,
+      rotation: selectedOne.rotation,
+      color: selectedOne.color,
+      carcassColor: selectedOne.carcassColor,
+      facadeColor: selectedOne.facadeColor,
+      countertopColor: selectedOne.countertopColor,
+      handleColor: selectedOne.handleColor,
+      material: selectedOne.material,
+      open: selectedOne.open,
+      frontStyle: selectedOne.frontStyle,
+      handleStyle: selectedOne.handleStyle,
+      openingMechanism: selectedOne.openingMechanism,
+      hostId: selectedOne.hostId,
+    };
+    const check = validatePlacement(object, object.position, project.objects, project.room, [selectedOne.id]);
+    if (!check.valid) {
+      setNotice(`Замена невозможна: ${check.message}`);
+      return;
+    }
+    commit(current => ({ ...current, objects: current.objects.map(existing => existing.id === selectedOne.id ? object : existing) }));
+    setNotice(`Объект заменён на «${item.name}»`);
+  }, [commit, project.objects, project.room, selectedOne]);
+
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement;
@@ -352,10 +417,14 @@ export default function EditorApp({ initialProject, onProjectChange }: EditorApp
     setNotice('HD-изображение кухни сохранено');
   };
 
-  const startSimpleLayout = useCallback((layout: KitchenLayout) => {
-    commit(current => ({ ...createInitialProject(layout), room: current.room }));
-    setSelectedIds([]);
-    setNotice('Базовая кухня готова. Добавьте или переместите модули');
+  const startSimplePreset = useCallback((id: string) => {
+    try {
+      commit(current => createPresetProject(id, current.room, current.runs));
+      setSelectedIds([]);
+      setNotice('Готовая кухня подстроена под комнату. Каждый элемент можно изменить');
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : 'Этот гарнитур не помещается в комнату');
+    }
   }, [commit]);
 
   const applyPalette = useCallback((palette: SimplePalette) => {
@@ -441,7 +510,9 @@ export default function EditorApp({ initialProject, onProjectChange }: EditorApp
             <SimpleGuide
               project={project}
               onRoom={updateRoom}
-              onLayout={startSimpleLayout}
+              onRuns={updateRuns}
+              onElectrical={updateElectrical}
+              onPreset={startSimplePreset}
               onAdd={addObject}
               onPalette={applyPalette}
               onCountertop={applyCountertop}
@@ -589,6 +660,9 @@ export default function EditorApp({ initialProject, onProjectChange }: EditorApp
               <details className="parameter-section" open>
                 <summary>Материалы и состояние</summary>
                 <label className="select-field"><span>Материал</span><select value={selectedOne.material} onChange={event => updateObject(selectedOne.id, { material: event.target.value as MaterialId })}><option value="wood">Дерево</option><option value="veneer">Шпон</option><option value="laminate">Ламинат / ЛДСП</option><option value="matte">Матовый МДФ</option><option value="gloss">Глянец</option><option value="lacquer">Эмаль</option><option value="acrylic">Акрил</option><option value="stone">Камень</option><option value="ceramic">Керамика</option><option value="concrete">Бетон</option><option value="metal">Металл</option><option value="glass">Стекло</option></select></label>
+                <label className="select-field"><span>Тип фасада</span><select value={selectedOne.frontStyle ?? 'flat'} onChange={event => updateObject(selectedOne.id, { frontStyle: event.target.value as KitchenObject['frontStyle'] })}><option value="flat">Гладкий</option><option value="frame">Рамочный</option><option value="fluted">Реечный</option></select></label>
+                <label className="select-field"><span>Ручки</span><select value={selectedOne.handleStyle ?? 'bar'} onChange={event => updateObject(selectedOne.id, { handleStyle: event.target.value as KitchenObject['handleStyle'] })}><option value="bar">Обычная ручка</option><option value="edge">Профильная</option><option value="none">Без ручки</option></select></label>
+                <label className="select-field"><span>Тип открывания</span><select value={selectedOne.openingMechanism ?? 'manual'} onChange={event => updateObject(selectedOne.id, { openingMechanism: event.target.value as KitchenObject['openingMechanism'] })}><option value="manual">Обычное</option><option value="push">Push-to-open</option><option value="electric">Электропривод</option></select></label>
                 <ColorField label="Основной цвет" value={selectedOne.color} onChange={value => updateObject(selectedOne.id, { color: value })} />
                 <ColorField label="Корпус" value={selectedOne.carcassColor} onChange={value => updateObject(selectedOne.id, { carcassColor: value })} />
                 <ColorField label="Фасады" value={selectedOne.facadeColor} onChange={value => updateObject(selectedOne.id, { facadeColor: value })} />
@@ -642,6 +716,7 @@ export default function EditorApp({ initialProject, onProjectChange }: EditorApp
         onRemove={id => removeObjects([id])}
         onClose={() => setSelectedIds([])}
         onAdd={addObject}
+        onReplace={replaceSelected}
       />
     </div>
   );

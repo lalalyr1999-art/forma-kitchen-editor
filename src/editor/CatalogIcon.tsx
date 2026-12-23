@@ -22,6 +22,9 @@ export function CatalogIcon({ kind }: CatalogIconProps) {
   const washer = <><rect x="9" y="7" width="30" height="34" rx="1.5" {...common} /><circle cx="24" cy="26" r="9" {...common} /><circle cx="24" cy="26" r="5" {...common} /><path d="M14 12h6M30 12h4" {...common} /></>;
   const small = <><rect x="12" y="13" width="24" height="24" rx="2" {...common} /><path d="M18 13V8h12v5M18 21h12M18 28h12" {...common} /></>;
   const vase = <><path d="M20 6h8l-2 8c8 7 8 22 0 28h-4c-8-6-8-21 0-28zM18 42h12" {...common} /><path d="M24 14V3M24 3l5 5M24 3l-5 5" {...common} /></>;
+  const pendant = <><path d="M24 4v14M14 30l10-12 10 12zM18 34h12" {...common} /></>;
+  const socket = <><rect x="8" y="14" width="32" height="20" rx="2" {...common} /><circle cx="18" cy="24" r="4" {...common} /><circle cx="30" cy="24" r="4" {...common} /></>;
+  const led = <><path d="M8 18h32v8H8zM14 26v8M24 26v8M34 26v8" {...common} /></>;
   const column = <><path d="M17 6h14v36H17zM13 6h22M13 42h22M15 12h18M15 36h18" {...common} /></>;
   const pillar = <><path d="M12 8h24v34H12zM9 8h30M9 42h30M17 15h14M17 23h14M17 31h14" {...common} /></>;
   const niche = <><path d="M16 5h16v38H16zM12 5h24M12 42h24M20 12h8M20 20h8M20 28h8M20 36h8" {...common} /></>;
@@ -37,8 +40,13 @@ export function CatalogIcon({ kind }: CatalogIconProps) {
     base: cabinet,
     'base-double': cabinet,
     'base-mixed': drawers,
+    'base-pullout': drawers,
+    'drawers-2': drawers,
+    'drawers-4': drawers,
     corner: cabinet,
     wall: cabinet,
+    'wall-glass': cabinet,
+    'wall-corner': cabinet,
     'wall-double': cabinet,
     'wall-lift': cabinet,
     'boiler-cabinet': tall,
@@ -46,13 +54,19 @@ export function CatalogIcon({ kind }: CatalogIconProps) {
     drawers,
     tall: tall,
     ceiling: tall,
+    'tall-oven': oven,
     open: shelves,
     fridge,
     'fridge-small': fridge,
+    'fridge-built': fridge,
     sink,
+    'sink-double': sink,
+    faucet: sink,
     hob,
+    'induction-large': hob,
     oven,
     hood,
+    'hood-hidden': hood,
     microwave,
     coffee,
     dishwasher,
@@ -60,6 +74,11 @@ export function CatalogIcon({ kind }: CatalogIconProps) {
     washer,
     small,
     vase,
+    pendant,
+    socket,
+    led,
+    plinth: panel,
+    backsplash: panel,
     column,
     pillar,
     niche,

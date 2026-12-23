@@ -71,6 +71,9 @@ export function createInitialProject(layout: KitchenLayout = 'l'): ProjectState 
   return {
     id: uid(),
     name: layout === 'u' ? 'П-образная кухня' : layout === 'straight' ? 'Прямая кухня' : 'Моя угловая кухня',
+    layout,
+    runs: { back: 480, side: 450 },
+    electrical: true,
     room: {
       width: 480,
       depth: 450,
