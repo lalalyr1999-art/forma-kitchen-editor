@@ -52,7 +52,7 @@ The current deliverable is a standalone development and verification page, not t
 - Respect reduced-motion preferences and stop optional automatic rotation after the first interaction.
 - Limit device pixel ratio and pause rendering while the tab is inactive.
 - Release Three.js resources and provide loading and no-WebGL states.
-- Avoid horizontal overflow at a mobile viewport of 390 px.
+- Avoid horizontal overflow at a mobile viewport of 390 px. A fixed bottom panel keeps selected-object rotation, opening, dimensions, deletion and the complete catalog accessible without scrolling; the sheet can be dismissed and respects the safe-area inset.
 - Do not use heavy videos, Base64 images, external kitchen models, real testimonials, invented orders, or third-party logos.
 
 ## Brand Commitments

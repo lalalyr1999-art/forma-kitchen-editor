@@ -6,6 +6,7 @@ import { getPlacement, validatePlacement } from './placement';
 import { useProjectHistory } from './useProjectHistory';
 import { SimpleGuide } from './SimpleGuide';
 import type { SimplePalette } from './SimpleGuide';
+import { MobileObjectControls } from './MobileObjectControls';
 import type { KitchenLayout } from '../modules';
 import type { CameraMode, CatalogItem, KitchenObject, MaterialId, ObjectCategory, ProjectState, RoomConfig } from './types';
 import './editor.css';
@@ -90,6 +91,7 @@ export default function EditorApp({ initialProject, onProjectChange }: EditorApp
   const [projects, setProjects] = useState<ProjectState[]>(loadProjectList);
   const [rightTab, setRightTab] = useState<'object' | 'room'>('object');
   const [simpleMode, setSimpleMode] = useState(true);
+  const [mobileAddOpen, setMobileAddOpen] = useState(false);
   const selected = useMemo(() => project.objects.filter(object => selectedIds.includes(object.id)), [project.objects, selectedIds]);
   const selectedOne = selected.length === 1 ? selected[0] : null;
   const selectedHost = selectedOne?.hostId ? project.objects.find(object => object.id === selectedOne.hostId) : null;
@@ -632,6 +634,15 @@ export default function EditorApp({ initialProject, onProjectChange }: EditorApp
           </details>
         </aside>
       </div>
+      <MobileObjectControls
+        selected={selectedOne}
+        addOpen={mobileAddOpen}
+        onAddOpen={setMobileAddOpen}
+        onUpdate={updateObject}
+        onRemove={id => removeObjects([id])}
+        onClose={() => setSelectedIds([])}
+        onAdd={addObject}
+      />
     </div>
   );
 }
