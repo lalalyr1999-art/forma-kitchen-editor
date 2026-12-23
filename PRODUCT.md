@@ -40,7 +40,7 @@ The current deliverable is a standalone development and verification page, not t
 - Try the public demo at https://lalalyr1999-art.github.io/forma-kitchen-editor/ and publish updates through the gh-pages branch.
 - Save multiple projects in localStorage, autosave changes, generate a quantity/size specification and export a clean HD PNG at up to 2.5× pixel ratio with 4096px shadow maps and selection outlines temporarily hidden.
 - Select one of twelve facade materials: wood, veneer, laminate, matte MDF, gloss, lacquer, acrylic, stone, ceramic, concrete, metal and glass, with smooth colour and material transitions.
-- Use procedural wood planks, tile and stone for the floor, paint or wallpaper for the walls, and wood grain for wooden facades; textures are generated at runtime and persist in the project.
+- Use procedural wood planks, tile and stone for the floor, paint or wallpaper for the walls, procedural stone countertops and a local CC0 photographed wood texture with bump detail for wooden facades; selections persist in the project.
 - See which named object blocks placement and optionally disable collision checks for free placement while room boundaries remain enforced.
 - Use precise free dragging by default with optional 5 cm snapping, reduced magnetic threshold and drag undo; center previews and selection outlines on the actual cabinet body and keep the original object mounted during drag so pointer capture is never lost.
 - Migrate the original 27-object layout to remove wall violations and appliance/cabinet intersections, so every initial position is valid for dragging back.

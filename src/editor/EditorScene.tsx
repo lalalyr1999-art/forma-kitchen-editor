@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { EditorObject, SelectionOutline } from './EditorObject';
 import { getPlacement } from './placement';
 import { createFloorTexture, createWallTexture } from './textures';
+import { createStudioPipeline } from './renderPipeline';
 import type { AlignmentGuide, CameraMode, KitchenObject, Placement, ProjectState, RoomConfig } from './types';
 
 interface RoomProps {
@@ -261,6 +262,20 @@ interface Candidate {
 }
 
 
+function StudioPipeline({ enabled }: { enabled: boolean }) {
+  const { gl, scene, camera, size } = useThree();
+  const pipeline = useMemo(() => createStudioPipeline(gl, scene, camera, size.width, size.height), [camera, gl, scene]);
+  useEffect(() => {
+    pipeline.resize(size.width, size.height);
+  }, [pipeline, size.height, size.width]);
+  useEffect(() => () => pipeline.dispose(), [pipeline]);
+  useFrame(() => {
+    if (enabled) pipeline.composer.render();
+    else gl.render(scene, camera);
+  }, 1);
+  return null;
+}
+
 function ExportBridge({ register }: { register: (exporter: (() => string | null) | null) => void }) {
   const { gl, scene, camera, size } = useThree();
   useEffect(() => {
@@ -273,6 +288,7 @@ function ExportBridge({ register }: { register: (exporter: (() => string | null)
         if (object.name === 'selection-outline') selection.push(object);
       });
       selection.forEach(object => { object.visible = false; });
+      let pipeline: ReturnType<typeof createStudioPipeline> | null = null;
       try {
         const shadowSize = Math.min(4096, gl.capabilities.maxTextureSize);
         shadows.forEach(({ shadow }) => {
@@ -282,11 +298,13 @@ function ExportBridge({ register }: { register: (exporter: (() => string | null)
         });
         gl.setPixelRatio(Math.min(2.5, Math.max(2, window.devicePixelRatio * 2)));
         gl.setSize(size.width, size.height, false);
-        gl.render(scene, camera);
+        pipeline = createStudioPipeline(gl, scene, camera, size.width, size.height);
+        pipeline.composer.render();
         return gl.domElement.toDataURL('image/png');
       } catch {
         return null;
       } finally {
+        pipeline?.dispose();
         selection.forEach(object => { object.visible = true; });
         shadows.forEach(({ shadow, size }) => {
           shadow.mapSize.setScalar(size);
@@ -399,9 +417,9 @@ export function EditorScene({ project, selectedIds, snap, collisionCheck, vertic
         }}
       >
         <color attach="background" args={['#E7E0D4']} />
-        <ambientLight intensity={(cameraMode === 'design' ? 0.9 : 0.5) * project.room.generalLight} color="#FFF3DF" />
-        <directionalLight position={[3.5, 7.5, 4.5]} intensity={2.2 * project.room.generalLight} color="#FFF0D9" castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-6} shadow-camera-right={6} shadow-camera-top={6} shadow-camera-bottom={-6} shadow-bias={-0.00018} shadow-normalBias={0.018} />
-        <rectAreaLight position={[4, 2.8, 0]} rotation={[0, -Math.PI / 2, 0]} width={3} height={3} intensity={2} color="#E4EDFF" />
+        <ambientLight intensity={(cameraMode === 'design' ? 0.9 : 0.32) * project.room.generalLight} color="#FFF3DF" />
+        <directionalLight position={[3.5, 7.5, 4.5]} intensity={2.45 * project.room.generalLight} color="#FFF0D9" castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-6} shadow-camera-right={6} shadow-camera-top={6} shadow-camera-bottom={-6} shadow-bias={-0.00008} shadow-normalBias={0.04} shadow-radius={3} />
+        <rectAreaLight position={[4, 2.8, 0]} rotation={[0, -Math.PI / 2, 0]} width={3} height={3} intensity={2.8} color="#E4EDFF" />
         <Suspense fallback={null}>
           <Room room={project.room} blueprint={cameraMode === 'design'} />
           {project.objects.map(object => (
@@ -422,13 +440,16 @@ export function EditorScene({ project, selectedIds, snap, collisionCheck, vertic
             </mesh>
           )}
           {cameraMode === 'design' && <DesignPlan room={project.room} selected={project.objects.filter(object => selectedIds.includes(object.id))} />}
-          {cameraMode !== 'design' && <ContactShadows position={[0, 0.008, 0]} scale={12} far={4.5} blur={2.4} opacity={0.25} resolution={512} frames={1} color="#4C4133" />}
-          <Environment resolution={128} frames={1}>
+          {cameraMode !== 'design' && <ContactShadows position={[0, 0.008, 0]} scale={12} far={4.5} blur={2.1} opacity={0.32} resolution={1024} frames={1} color="#4C4133" />}
+          <Environment resolution={256} frames={1}>
+            <Lightformer form="rect" intensity={2.4} color="#FFF4E4" position={[0, 5, 0]} scale={[5, 5, 1]} rotation={[Math.PI / 2, 0, 0]} />
+            <Lightformer form="rect" intensity={1.6} color="#E7EDF3" position={[-4, 2, 1]} scale={[3, 3, 1]} rotation={[0, Math.PI / 2, 0]} />
             <Lightformer form="rect" intensity={2} color="#FFF0DC" position={[0, 4, 3]} scale={[5, 2, 1]} rotation={[-0.6, 0, 0]} />
             <Lightformer form="rect" intensity={1.3} color="#E2E9F2" position={[4, 2, -1]} scale={[3, 3, 1]} rotation={[0, -Math.PI / 2, 0]} />
           </Environment>
         </Suspense>
         <CameraControls mode={cameraMode} resetKey={resetKey} disabled={dragging} room={project.room} />
+        <StudioPipeline enabled={cameraMode === 'orbit' || cameraMode === 'walk'} />
         <ExportBridge register={onRegisterExport} />
       </Canvas>
       {status && <div className={`placement-status${valid && preview?.valid !== false ? ' is-valid' : ' is-invalid'}`}>{status}</div>}

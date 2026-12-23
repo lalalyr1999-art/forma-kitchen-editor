@@ -1,9 +1,9 @@
 import { useEffect, useMemo } from 'react';
-import { RoundedBox } from '@react-three/drei';
+import { RoundedBox, useTexture } from '@react-three/drei';
 import * as THREE from 'three';
 import type { ThreeEvent } from '@react-three/fiber';
 import type { KitchenObject, MaterialId } from './types';
-import { createFacadeTexture } from './textures';
+import { createCountertopTexture } from './textures';
 
 type Vec3 = [number, number, number];
 
@@ -29,7 +29,16 @@ function materialFor(id: MaterialId, color: string) {
 }
 
 function useObjectMaterials(object: KitchenObject) {
-  const grain = useMemo(createFacadeTexture, []);
+  const stone = useMemo(createCountertopTexture, []);
+  const wood = useTexture({ map: `${import.meta.env.BASE_URL}textures/dark-wood-color.jpg` });
+  useEffect(() => {
+    Object.values(wood).forEach(texture => {
+      texture.wrapS = THREE.RepeatWrapping;
+      texture.wrapT = THREE.RepeatWrapping;
+      texture.anisotropy = 8;
+    });
+    wood.map.colorSpace = THREE.SRGBColorSpace;
+  }, [wood]);
   const materials = useMemo(() => ({
     facade: materialFor(object.material, object.facadeColor),
     carcass: materialFor(object.material, object.carcassColor),
@@ -51,17 +60,27 @@ function useObjectMaterials(object: KitchenObject) {
     Object.assign(materials.carcass, surfaceValues(object.material));
     Object.assign(materials.color, surfaceValues(object.material));
     [materials.facade, materials.carcass, materials.color].forEach(material => {
-      const texture = object.material === 'wood' || object.material === 'veneer' ? grain : null;
+      const textured = object.material === 'wood' || object.material === 'veneer';
+      const texture = textured ? wood.map : null;
+      material.normalMap = null;
+      material.roughnessMap = null;
+      material.bumpMap = texture;
+      material.bumpScale = texture ? 0.008 : 0;
       if (material.map !== texture) {
         material.map = texture;
         material.needsUpdate = true;
       }
+      if (textured) material.color.lerp(new THREE.Color('#FFFFFF'), 0.35);
     });
-  }, [materials, grain, object.material, object.facadeColor, object.carcassColor, object.countertopColor, object.handleColor, object.color]);
+    materials.countertop.map = stone;
+    materials.countertop.bumpMap = stone;
+    materials.countertop.bumpScale = 0.006;
+    materials.countertop.needsUpdate = true;
+  }, [materials, wood, stone, object.material, object.facadeColor, object.carcassColor, object.countertopColor, object.handleColor, object.color]);
   useEffect(() => () => {
     Object.values(materials).forEach(material => material.dispose());
-    grain.dispose();
-  }, [materials, grain]);
+    stone.dispose();
+  }, [materials, stone]);
   return materials;
 }
 

@@ -10,7 +10,7 @@ function canvasTexture(canvas: HTMLCanvasElement) {
   texture.wrapS = THREE.RepeatWrapping;
   texture.wrapT = THREE.RepeatWrapping;
   texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 4;
+  texture.anisotropy = 8;
   return texture;
 }
 
@@ -118,6 +118,33 @@ export function createWallTexture(kind: 'paint' | 'wallpaper', baseColor: string
       context.fillStyle = `rgba(70,60,48,${noise(index) * 0.018})`;
       context.fillRect(noise(index * 3) * 256, noise(index * 5) * 256, 1, 1);
     }
+  }
+  return canvasTexture(canvas);
+}
+
+export function createCountertopTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 512;
+  const context = canvas.getContext('2d')!;
+  context.fillStyle = '#F5F2EC';
+  context.fillRect(0, 0, 512, 512);
+  for (let index = 0; index < 2200; index++) {
+    const alpha = 0.018 + noise(index * 5) * 0.05;
+    context.fillStyle = index % 2 ? `rgba(255,255,255,${alpha})` : `rgba(61,56,50,${alpha})`;
+    const size = 0.4 + noise(index * 7) * 1.7;
+    context.fillRect(noise(index * 2) * 512, noise(index * 3) * 512, size, size);
+  }
+  for (let vein = 0; vein < 7; vein++) {
+    context.strokeStyle = `rgba(83,76,68,${0.045 + noise(vein) * 0.07})`;
+    context.lineWidth = 0.6 + noise(vein + 20) * 1.4;
+    context.beginPath();
+    for (let x = -20; x <= 532; x += 8) {
+      const y = vein * 78 + Math.sin(x * 0.018 + vein * 1.2) * 24 + Math.sin(x * 0.057) * 7;
+      if (x === -20) context.moveTo(x, y);
+      else context.lineTo(x, y);
+    }
+    context.stroke();
   }
   return canvasTexture(canvas);
 }
