@@ -37,15 +37,15 @@ export function createInitialProject(layout: KitchenLayout = 'l'): ProjectState 
   add('hob', [0.025, 0.95, z], { hostId: 'oven-4' });
 
   if (layout !== 'straight') {
-    add('drawers', [-2.075, 0, -1.225], { rotation: 90 });
-    add('base', [-2.075, 0, -0.625], { rotation: 90 });
-    add('base', [-2.075, 0, 0], { rotation: 90 });
-    add('base', [-2.075, 0, 0.55], { rotation: 90, size: [0.5, 0.85, 0.62] });
+    add('drawers', [-2.075, 0, -1.225], { rotation: -90 });
+    add('base', [-2.075, 0, -0.625], { rotation: -90 });
+    add('base', [-2.075, 0, 0], { rotation: -90 });
+    add('base', [-2.075, 0, 0.55], { rotation: -90, size: [0.5, 0.85, 0.62] });
   }
   if (layout === 'u') {
-    add('drawers', [2.075, 0, -1.225], { rotation: -90 });
-    add('base', [2.075, 0, -0.625], { rotation: -90 });
-    add('base', [2.075, 0, 0], { rotation: -90 });
+    add('drawers', [2.075, 0, -1.225], { rotation: 90 });
+    add('base', [2.075, 0, -0.625], { rotation: 90 });
+    add('base', [2.075, 0, 0], { rotation: 90 });
   }
 
   const upper = [
@@ -53,13 +53,13 @@ export function createInitialProject(layout: KitchenLayout = 'l'): ProjectState 
   ] as const;
   upper.forEach(([x, width]) => add('wall', [x, 1.5, -1.985], { size: [width, 0.72, 0.36] }));
   if (layout !== 'straight') {
-    add('wall', [-2.185, 1.5, -0.6], { rotation: 90, size: [0.8, 0.72, 0.36] });
-    add('wall', [-2.185, 1.5, 0.15], { rotation: 90, size: [0.7, 0.72, 0.36] });
-    add('wall', [-2.185, 1.5, 0.8], { rotation: 90, size: [0.6, 0.72, 0.36] });
+    add('wall', [-2.185, 1.5, -0.6], { rotation: -90, size: [0.8, 0.72, 0.36] });
+    add('wall', [-2.185, 1.5, 0.15], { rotation: -90, size: [0.7, 0.72, 0.36] });
+    add('wall', [-2.185, 1.5, 0.8], { rotation: -90, size: [0.6, 0.72, 0.36] });
   }
   if (layout === 'u') {
-    add('wall', [2.185, 1.5, -0.6], { rotation: -90, size: [0.8, 0.72, 0.36] });
-    add('wall', [2.185, 1.5, 0.15], { rotation: -90, size: [0.7, 0.72, 0.36] });
+    add('wall', [2.185, 1.5, -0.6], { rotation: 90, size: [0.8, 0.72, 0.36] });
+    add('wall', [2.185, 1.5, 0.15], { rotation: 90, size: [0.7, 0.72, 0.36] });
   }
   add('hood', [0.025, 1.05, -1.85]);
   add('coffee', [1.35, 0.95, -1.85]);
@@ -133,6 +133,8 @@ export function loadActiveProject(): ProjectState {
           if (object.kind === 'microwave' && object.position[0] === 1.15) return { ...object, position: [0.9, object.position[1], object.position[2]] };
           if (object.kind === 'tall' && object.position[0] === 1.1) return { ...object, position: [1.3, object.position[1], object.position[2]] };
           if (object.kind === 'vase' && object.position[2] === 0.77) return { ...object, position: [object.position[0], object.position[1], 0.55] };
+          if (['base', 'drawers', 'wall'].includes(object.kind) && object.position[0] < 0 && object.rotation === 90) return { ...object, rotation: -90 };
+          if (['base', 'drawers', 'wall'].includes(object.kind) && object.position[0] > 0 && object.rotation === -90) return { ...object, rotation: 90 };
           return object;
         }),
       };

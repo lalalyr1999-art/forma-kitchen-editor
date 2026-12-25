@@ -92,6 +92,7 @@ export default function EditorApp({ initialProject, onProjectChange }: EditorApp
   const [rightTab, setRightTab] = useState<'object' | 'room'>('object');
   const [simpleMode, setSimpleMode] = useState(true);
   const [mobileAddOpen, setMobileAddOpen] = useState(false);
+  const [presetPreview, setPresetPreview] = useState<ProjectState | null>(null);
   const selected = useMemo(() => project.objects.filter(object => selectedIds.includes(object.id)), [project.objects, selectedIds]);
   const selectedOne = selected.length === 1 ? selected[0] : null;
   const selectedHost = selectedOne?.hostId ? project.objects.find(object => object.id === selectedOne.hostId) : null;
@@ -144,6 +145,7 @@ export default function EditorApp({ initialProject, onProjectChange }: EditorApp
   }, [moveObjects, project.objects, project.room, selected, selectedIds, snap]);
 
   const updateRoom = useCallback((patch: Partial<RoomConfig>) => {
+    setPresetPreview(null);
     commit(current => {
       const room = { ...current.room, ...patch };
       if (!current.presetId) return { ...current, room };
@@ -160,6 +162,7 @@ export default function EditorApp({ initialProject, onProjectChange }: EditorApp
   }, [commit]);
 
   const updateRuns = useCallback((patch: Partial<{ back: number; side: number }>) => {
+    setPresetPreview(null);
     commit(current => {
       const runs = { ...(current.runs ?? { back: current.room.width, side: current.room.depth }), ...patch };
       const objects = current.objects.map(object => ({ ...object, position: [...object.position] as [number, number, number], size: [...object.size] as [number, number, number] }));
@@ -417,15 +420,32 @@ export default function EditorApp({ initialProject, onProjectChange }: EditorApp
     setNotice('HD-изображение кухни сохранено');
   };
 
+  const previewPreset = useCallback((id: string | null) => {
+    if (!id) {
+      setPresetPreview(null);
+      setNotice('Предпросмотр закрыт. Текущий проект не изменён');
+      return;
+    }
+    try {
+      setPresetPreview(createPresetProject(id, project.room, project.runs));
+      setSelectedIds([]);
+      setNotice('Это предпросмотр. Можно посмотреть другие варианты или выбрать эту кухню');
+    } catch (error) {
+      setPresetPreview(null);
+      setNotice(error instanceof Error ? error.message : 'Этот вариант не помещается в комнату');
+    }
+  }, [project.room, project.runs]);
+
   const startSimplePreset = useCallback((id: string) => {
     try {
-      commit(current => createPresetProject(id, current.room, current.runs));
+      commit(current => presetPreview?.presetId === id ? presetPreview : createPresetProject(id, current.room, current.runs));
+      setPresetPreview(null);
       setSelectedIds([]);
       setNotice('Готовая кухня подстроена под комнату. Каждый элемент можно изменить');
     } catch (error) {
       setNotice(error instanceof Error ? error.message : 'Этот гарнитур не помещается в комнату');
     }
-  }, [commit]);
+  }, [commit, presetPreview]);
 
   const applyPalette = useCallback((palette: SimplePalette) => {
     commit(current => ({
@@ -474,7 +494,7 @@ export default function EditorApp({ initialProject, onProjectChange }: EditorApp
           </>}
         </div>
         <div className="project-controls">
-          <button type="button" className="editor-mode-button" onClick={() => setSimpleMode(value => !value)}>{simpleMode ? 'Полный редактор' : 'Простой режим'}</button>
+          <button type="button" className="editor-mode-button" onClick={() => { setPresetPreview(null); setSimpleMode(value => !value); }}>{simpleMode ? 'Полный редактор' : 'Простой режим'}</button>
           {!simpleMode && <>
             <input aria-label="Название проекта" value={project.name} onChange={event => commit(current => ({ ...current, name: event.target.value }))} />
             <button type="button" onClick={saveNamed}>Сохранить</button>
@@ -483,6 +503,7 @@ export default function EditorApp({ initialProject, onProjectChange }: EditorApp
             const saved = projects.find(item => item.id === event.target.value);
             if (saved) {
               commit(structuredClone(saved));
+              setPresetPreview(null);
               setSelectedIds([]);
               setNotice(`Загружен проект «${saved.name}»`);
             }
@@ -493,6 +514,7 @@ export default function EditorApp({ initialProject, onProjectChange }: EditorApp
           <select aria-label="Новый проект" value="" onChange={event => {
             if (!event.target.value) return;
             commit(createInitialProject(event.target.value as 'l' | 'straight' | 'u'));
+            setPresetPreview(null);
             setSelectedIds([]);
             setNotice('Создан новый редактируемый проект');
           }}>
@@ -512,6 +534,7 @@ export default function EditorApp({ initialProject, onProjectChange }: EditorApp
               onRoom={updateRoom}
               onRuns={updateRuns}
               onElectrical={updateElectrical}
+              onPreview={previewPreset}
               onPreset={startSimplePreset}
               onAdd={addObject}
               onPalette={applyPalette}
@@ -576,7 +599,7 @@ export default function EditorApp({ initialProject, onProjectChange }: EditorApp
             {webgl ? (
               <Suspense fallback={null}>
                 <EditorScene
-                  project={project}
+                  project={presetPreview ?? project}
                   selectedIds={selectedIds}
                   snap={snap}
                   collisionCheck={collisionCheck}
@@ -584,8 +607,9 @@ export default function EditorApp({ initialProject, onProjectChange }: EditorApp
                   cameraMode={cameraMode}
                   resetKey={resetKey}
                   isVisible={isVisible}
+                  readOnly={Boolean(presetPreview)}
                   preview={preview}
-                  onSelect={selectObject}
+                  onSelect={presetPreview ? () => setNotice('Сначала выберите этот вариант или откройте другой предпросмотр') : selectObject}
                   onMoveObjects={moveObjects}
                   onReady={handleReady}
                   onRegisterExport={registerExporter}
@@ -594,12 +618,17 @@ export default function EditorApp({ initialProject, onProjectChange }: EditorApp
             ) : <div className="webgl-fallback">Для редактора требуется WebGL. Каталог и спецификация доступны в другом браузере.</div>}
             {!sceneReady && webgl && <div className="editor-loading">Загружаем редактор…</div>}
             {!simpleMode && <div className={`vertical-hint${cameraMode === 'design' ? ' design-hint' : ''}`}>{cameraMode === 'design' ? 'Схема сверху · все размеры в сантиметрах' : 'Alt + перетаскивание — изменить высоту'}</div>}
-            {simpleMode && selectedOne && <div className="simple-selection">
-              <strong>{selectedOne.name}</strong>
-              <button type="button" onClick={() => updateObject(selectedOne.id, { rotation: (selectedOne.rotation + 90) % 360 })}>Повернуть</button>
-              <button type="button" onClick={() => updateObject(selectedOne.id, { open: !selectedOne.open })}>{selectedOne.open ? 'Закрыть' : 'Открыть'}</button>
-              <button type="button" onClick={() => removeObjects([selectedOne.id])}>Удалить</button>
-            </div>}
+            <div className="scene-help">{presetPreview ? 'Предпросмотр: выберите эту кухню на панели слева или посмотрите другую' : 'Нажмите на объект для настройки · перемещение — мышью или долгим нажатием'}</div>
+            {!presetPreview && <MobileObjectControls
+              selected={selectedOne}
+              addOpen={mobileAddOpen}
+              onAddOpen={setMobileAddOpen}
+              onUpdate={updateObject}
+              onRemove={id => removeObjects([id])}
+              onClose={() => setSelectedIds([])}
+              onAdd={addObject}
+              onReplace={replaceSelected}
+            />}
           </div>
           <div className="editor-notice" role="status">{notice}</div>
         </main>
@@ -611,8 +640,8 @@ export default function EditorApp({ initialProject, onProjectChange }: EditorApp
           </div>
           {rightTab === 'room' ? (
             <div className="room-parameters">
-              <NumberField label="Длина, см" value={project.room.width} min={200} max={1200} onChange={value => updateRoom({ width: value })} />
-              <NumberField label="Ширина, см" value={project.room.depth} min={150} max={1000} onChange={value => updateRoom({ depth: value })} />
+              <NumberField label="Длина, см" value={project.room.width} min={100} max={1200} onChange={value => updateRoom({ width: value })} />
+              <NumberField label="Ширина, см" value={project.room.depth} min={70} max={1000} onChange={value => updateRoom({ depth: value })} />
               <NumberField label="Высота потолка, см" value={project.room.height} min={200} max={500} onChange={value => updateRoom({ height: value })} />
               <label className="select-field"><span>Форма помещения</span><select value={project.room.shape} onChange={event => updateRoom({ shape: event.target.value as RoomConfig['shape'] })}><option value="rect">Прямоугольная</option><option value="l">Две стены + боковая</option></select></label>
               <ColorField label="Пол" value={project.room.floorColor} onChange={value => updateRoom({ floorColor: value })} />
@@ -708,16 +737,6 @@ export default function EditorApp({ initialProject, onProjectChange }: EditorApp
           </details>
         </aside>
       </div>
-      <MobileObjectControls
-        selected={selectedOne}
-        addOpen={mobileAddOpen}
-        onAddOpen={setMobileAddOpen}
-        onUpdate={updateObject}
-        onRemove={id => removeObjects([id])}
-        onClose={() => setSelectedIds([])}
-        onAdd={addObject}
-        onReplace={replaceSelected}
-      />
     </div>
   );
 }

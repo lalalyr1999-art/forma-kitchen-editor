@@ -13,9 +13,10 @@ import type { AlignmentGuide, CameraMode, KitchenObject, Placement, ProjectState
 interface RoomProps {
   room: RoomConfig;
   blueprint?: boolean;
+  layout?: ProjectState['layout'];
 }
 
-function Room({ room, blueprint = false }: RoomProps) {
+function Room({ room, blueprint = false, layout }: RoomProps) {
   const width = room.width / 100;
   const depth = room.depth / 100;
   const height = room.height / 100;
@@ -28,6 +29,14 @@ function Room({ room, blueprint = false }: RoomProps) {
     wallTexture.repeat.set(width / 2, height / 2);
     return () => { floorTexture.dispose(); wallTexture.dispose(); };
   }, [floorTexture, wallTexture, width, depth, height]);
+  const backWall = useRef<THREE.Mesh>(null);
+  const leftWall = useRef<THREE.Mesh>(null);
+  const rightWall = useRef<THREE.Mesh>(null);
+  useFrame(({ camera }) => {
+    if (backWall.current) backWall.current.visible = camera.position.z > -depth / 2 + 0.05;
+    if (leftWall.current) leftWall.current.visible = camera.position.x > -width / 2 + 0.05;
+    if (rightWall.current) rightWall.current.visible = camera.position.x < width / 2 - 0.05;
+  });
   if (blueprint) {
     return (
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.012, 0]}>
@@ -42,16 +51,16 @@ function Room({ room, blueprint = false }: RoomProps) {
         <boxGeometry args={[width, 0.08, depth]} />
         <meshStandardMaterial color="#FFFFFF" map={floorTexture} roughness={floorRoughness} />
       </mesh>
-      <mesh position={[0, height / 2, -depth / 2]} receiveShadow>
+      <mesh ref={backWall} position={[0, height / 2, -depth / 2]} receiveShadow>
         <boxGeometry args={[width, height, 0.08]} />
         <meshStandardMaterial color="#FFFFFF" map={wallTexture} roughness={wallRoughness} />
       </mesh>
-      <mesh position={[-width / 2, height / 2, 0]} receiveShadow>
+      <mesh ref={leftWall} position={[-width / 2, height / 2, 0]} receiveShadow>
         <boxGeometry args={[0.08, height, depth]} />
         <meshStandardMaterial color="#FFFFFF" map={wallTexture} roughness={wallRoughness} />
       </mesh>
-      {room.shape === 'l' && (
-        <mesh position={[width / 2, height / 2, 0]} receiveShadow>
+      {(room.shape === 'l' || layout === 'u') && (
+        <mesh ref={rightWall} position={[width / 2, height / 2, 0]} receiveShadow>
           <boxGeometry args={[0.08, height, depth]} />
           <meshStandardMaterial color="#FFFFFF" map={wallTexture} roughness={wallRoughness} />
         </mesh>
@@ -330,6 +339,7 @@ interface EditorSceneProps {
   cameraMode: CameraMode;
   resetKey: number;
   isVisible: boolean;
+  readOnly?: boolean;
   preview?: { object: KitchenObject; valid: boolean; message: string } | null;
   onSelect: (object: KitchenObject, additive: boolean) => void;
   onMoveObjects: (updates: { id: string; position: [number, number, number] }[]) => void;
@@ -337,7 +347,7 @@ interface EditorSceneProps {
   onRegisterExport: (exporter: (() => string | null) | null) => void;
 }
 
-export function EditorScene({ project, selectedIds, snap, collisionCheck, verticalDrag = false, cameraMode, resetKey, isVisible, preview, onSelect, onMoveObjects, onReady, onRegisterExport }: EditorSceneProps) {
+export function EditorScene({ project, selectedIds, snap, collisionCheck, verticalDrag = false, cameraMode, resetKey, isVisible, readOnly = false, preview, onSelect, onMoveObjects, onReady, onRegisterExport }: EditorSceneProps) {
   const [candidates, setCandidates] = useState<Candidate[]>([]);
   const drag = useRef<{ plane: THREE.Plane; point: THREE.Vector3; objects: KitchenObject[]; vertical: boolean; clientY: number } | null>(null);
   const dragging = candidates.length > 0;
@@ -348,6 +358,7 @@ export function EditorScene({ project, selectedIds, snap, collisionCheck, vertic
     : '');
 
   const onDragStart = (object: KitchenObject, event: ThreeEvent<PointerEvent>) => {
+    if (readOnly) return;
     if (!selectedIds.includes(object.id)) onSelect(object, false);
     // Оригинал остаётся смонтированным, поэтому pointer capture не прерывается на протяжении всего drag.
     const vertical = verticalDrag || event.altKey;
@@ -421,7 +432,7 @@ export function EditorScene({ project, selectedIds, snap, collisionCheck, vertic
         <directionalLight position={[3.5, 7.5, 4.5]} intensity={2.45 * project.room.generalLight} color="#FFF0D9" castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-6} shadow-camera-right={6} shadow-camera-top={6} shadow-camera-bottom={-6} shadow-bias={-0.00008} shadow-normalBias={0.04} shadow-radius={3} />
         <rectAreaLight position={[4, 2.8, 0]} rotation={[0, -Math.PI / 2, 0]} width={3} height={3} intensity={2.8} color="#E4EDFF" />
         <Suspense fallback={null}>
-          <Room room={project.room} blueprint={cameraMode === 'design'} />
+          <Room room={project.room} blueprint={cameraMode === 'design'} layout={project.layout} />
           {project.objects.map(object => (
             <EditorObject key={object.id} object={object} onSelect={onSelect} onDragStart={onDragStart} onDragMove={onDragMove} onDragEnd={onDragEnd} />
           ))}

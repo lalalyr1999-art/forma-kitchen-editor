@@ -34,6 +34,7 @@ interface SimpleGuideProps {
   onRoom: (patch: Partial<RoomConfig>) => void;
   onRuns: (patch: Partial<{ back: number; side: number }>) => void;
   onElectrical: (enabled: boolean) => void;
+  onPreview: (id: string | null) => void;
   onPreset: (id: string) => void;
   onAdd: (kind: string) => void;
   onPalette: (palette: SimplePalette) => void;
@@ -52,8 +53,9 @@ function RoomNumber({ label, value, onChange, min = 150 }: { label: string; valu
   );
 }
 
-export function SimpleGuide({ project, onRoom, onRuns, onElectrical, onPreset, onAdd, onPalette, onCountertop, onSave, onExport, onAdvanced }: SimpleGuideProps) {
+export function SimpleGuide({ project, onRoom, onRuns, onElectrical, onPreview, onPreset, onAdd, onPalette, onCountertop, onSave, onExport, onAdvanced }: SimpleGuideProps) {
   const [step, setStep] = useState(0);
+  const [selectedPreset, setSelectedPreset] = useState<string | null>(null);
   const [palette, setPalette] = useState<string | null>(null);
   const [countertop, setCountertop] = useState<string | null>(null);
   const modules = CATALOG.filter(item => moduleKinds.includes(item.kind));
@@ -66,7 +68,7 @@ export function SimpleGuide({ project, onRoom, onRuns, onElectrical, onPreset, o
       </div>
       <nav className="simple-steps" aria-label="Шаги создания кухни">
         {steps.map((name, index) => (
-          <button key={name} type="button" className={step === index ? 'is-active' : step > index ? 'is-done' : ''} onClick={() => setStep(index)} aria-current={step === index ? 'step' : undefined}>
+          <button key={name} type="button" className={step === index ? 'is-active' : step > index ? 'is-done' : ''} onClick={() => { setStep(index); if (index !== 1) { setSelectedPreset(null); onPreview(null); } }} aria-current={step === index ? 'step' : undefined}>
             <span>{index + 1}</span>{name}
           </button>
         ))}
@@ -77,11 +79,11 @@ export function SimpleGuide({ project, onRoom, onRuns, onElectrical, onPreset, o
           <section>
             <h2>Какая у вас комната?</h2>
             <p>Можно указать примерные размеры и изменить их позже.</p>
-            <RoomNumber label="Длина" value={project.room.width} onChange={value => onRoom({ width: value })} />
-            <RoomNumber label="Ширина" value={project.room.depth} onChange={value => onRoom({ depth: value })} />
+            <RoomNumber label="Длина" value={project.room.width} onChange={value => onRoom({ width: value })} min={100} />
+            <RoomNumber label="Ширина" value={project.room.depth} onChange={value => onRoom({ depth: value })} min={70} />
             <RoomNumber label="Высота потолка" value={project.room.height} onChange={value => onRoom({ height: value })} />
-            <RoomNumber label={project.layout === 'straight' ? 'Длина кухни' : 'Основная стена'} value={project.runs?.back ?? project.room.width} onChange={value => onRuns({ back: value })} />
-            {project.layout !== 'straight' && <RoomNumber label="Боковая стена" value={project.runs?.side ?? project.room.depth} onChange={value => onRuns({ side: value })} min={80} />}
+            <RoomNumber label={project.layout === 'straight' ? 'Длина кухни' : 'Основная стена'} value={project.runs?.back ?? project.room.width} onChange={value => onRuns({ back: value })} min={60} />
+            {project.layout !== 'straight' && <RoomNumber label="Боковая стена" value={project.runs?.side ?? project.room.depth} onChange={value => onRuns({ side: value })} min={50} />}
             <label className="simple-electric"><input type="checkbox" checked={project.electrical !== false} onChange={event => onElectrical(event.target.checked)} /><span><strong>Спланировать розетки</strong><small>Для плиты, вытяжки, микроволновки и другой техники</small></span></label>
             <button type="button" className="simple-primary" onClick={() => setStep(1)}>Выбрать готовую кухню</button>
           </section>
@@ -93,7 +95,7 @@ export function SimpleGuide({ project, onRoom, onRuns, onElectrical, onPreset, o
             <p>Она подстроится под размеры комнаты. Оставьте как есть или поменяйте только нужные элементы.</p>
             <div className="simple-layouts simple-presets">
               {KITCHEN_PRESETS.map(preset => (
-                <button key={preset.id} type="button" onClick={() => { onPreset(preset.id); setStep(2); }}>
+                <button key={preset.id} type="button" className={selectedPreset === preset.id ? 'is-selected' : ''} onClick={() => { setSelectedPreset(preset.id); onPreview(preset.id); }}>
                   <span className={`layout-symbol layout-${preset.layout}`} aria-hidden="true"><i /><i /><i /></span>
                   <strong>{preset.name}</strong>
                   <small>{preset.description}</small>
@@ -101,6 +103,10 @@ export function SimpleGuide({ project, onRoom, onRuns, onElectrical, onPreset, o
                 </button>
               ))}
             </div>
+            {selectedPreset && <div className="simple-preview-action">
+              <small>{KITCHEN_PRESETS.find(preset => preset.id === selectedPreset)?.name} — сейчас только предпросмотр</small>
+              <button type="button" className="simple-primary" onClick={() => { onPreset(selectedPreset); setStep(2); }}>Выбрать эту кухню</button>
+            </div>}
           </section>
         )}
 
@@ -159,7 +165,7 @@ export function SimpleGuide({ project, onRoom, onRuns, onElectrical, onPreset, o
         )}
       </div>
 
-      {step > 0 && <button type="button" className="simple-back" onClick={() => setStep(current => current - 1)}>← Назад</button>}
+      {step > 0 && <button type="button" className="simple-back" onClick={() => { setStep(current => current - 1); setSelectedPreset(null); onPreview(null); }}>← Назад</button>}
     </div>
   );
 }

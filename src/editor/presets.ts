@@ -1,5 +1,5 @@
 import { CATALOG, createObjectFromCatalog } from './catalog';
-import { footprint, getPlacement, validatePlacement } from './placement';
+import { findCollisions, footprint, getPlacement, validatePlacement } from './placement';
 import { createInitialProject, createObjectId } from './project';
 import type { KitchenLayout } from '../modules';
 import type { KitchenObject, MaterialId, ProjectState, RoomConfig } from './types';
@@ -68,27 +68,30 @@ function fitRow(row: KitchenObject[], axis: 0 | 2, start: number, available: num
 }
 
 export function fitObjects(objects: KitchenObject[], room: RoomConfig, runs = { back: room.width, side: room.depth }) {
+  if (runs.back > room.width || runs.side > room.depth) throw new Error('Длина гарнитура не может превышать размер комнаты');
   const width = room.width / 100;
   const depth = room.depth / 100;
   const runWidth = runs.back / 100;
   const runDepth = runs.side / 100;
   const backBaseIds = new Set(['corner-1', 'base-2', 'drawers-3', 'oven-4', 'base-5', 'base-6', 'base-7']);
-  const backBase = objects.filter(object => backBaseIds.has(object.id)).sort((a, b) => a.position[0] - b.position[0]);
+  const compactDepth = depth < 2.2;
+  if (compactDepth) objects.splice(0, objects.length, ...objects.filter(object => !['coffee', 'microwave', 'vase'].includes(object.kind)));
+  const backBase = objects.filter(object => backBaseIds.has(object.id) || (compactDepth && ['fridge', 'tall'].includes(object.kind))).sort((a, b) => a.position[0] - b.position[0]);
   fitRow(backBase, 0, -width / 2 + 0.04, runWidth - 0.08, object => -depth / 2 + object.size[2] / 2 + 0.04);
 
   const backWall = objects.filter(object => object.kind === 'wall' && object.rotation === 0).sort((a, b) => a.position[0] - b.position[0]);
   fitRow(backWall, 0, -width / 2 + 0.04, runWidth - 0.08, () => -depth / 2 + 0.18 + 0.04);
 
-  const leftBase = objects.filter(object => object.position[1] === 0 && object.rotation === 90 && ['base', 'drawers'].includes(object.kind)).sort((a, b) => a.position[2] - b.position[2]);
+  const leftBase = objects.filter(object => object.position[1] === 0 && object.rotation === -90 && ['base', 'drawers'].includes(object.kind)).sort((a, b) => a.position[2] - b.position[2]);
   fitRow(leftBase, 2, -depth / 2 + 0.69, runDepth - 0.73, object => -width / 2 + object.size[2] / 2 + 0.04);
 
-  const rightBase = objects.filter(object => object.position[1] === 0 && object.rotation === -90 && ['base', 'drawers'].includes(object.kind)).sort((a, b) => a.position[2] - b.position[2]);
+  const rightBase = objects.filter(object => object.position[1] === 0 && object.rotation === 90 && ['base', 'drawers'].includes(object.kind)).sort((a, b) => a.position[2] - b.position[2]);
   fitRow(rightBase, 2, -depth / 2 + 0.66, runDepth - 2.06, object => width / 2 - object.size[2] / 2 - 0.04);
 
-  const leftWall = objects.filter(object => object.kind === 'wall' && object.rotation === 90).sort((a, b) => a.position[2] - b.position[2]);
+  const leftWall = objects.filter(object => object.kind === 'wall' && object.rotation === -90).sort((a, b) => a.position[2] - b.position[2]);
   fitRow(leftWall, 2, -depth / 2 + 0.4, runDepth - 0.44, () => -width / 2 + 0.18 + 0.04);
 
-  const rightWall = objects.filter(object => object.kind === 'wall' && object.rotation === -90).sort((a, b) => a.position[2] - b.position[2]);
+  const rightWall = objects.filter(object => object.kind === 'wall' && object.rotation === 90).sort((a, b) => a.position[2] - b.position[2]);
   fitRow(rightWall, 2, -depth / 2 + 0.4, runDepth - 1.75, () => width / 2 - 0.18 - 0.04);
 
   const oven = objects.find(object => object.id === 'oven-4');
@@ -98,12 +101,22 @@ export function fitObjects(objects: KitchenObject[], room: RoomConfig, runs = { 
   const sinkHost = objects.find(object => object.id === 'base-2');
   if (oven && hob) hob.position = [oven.position[0], 0.95, oven.position[2]];
   if (oven && hood) hood.position = [oven.position[0], 1.05, oven.position[2]];
-  if (sink && sinkHost) sink.position = [sinkHost.position[0], 0.94, sinkHost.position[2]];
+  if (sink && sinkHost) sink.position = [
+    Math.max(-width / 2 + sink.size[0] / 2 + 0.04, Math.min(width / 2 - sink.size[0] / 2 - 0.04, sinkHost.position[0])),
+    0.94,
+    Math.max(-depth / 2 + sink.size[2] / 2 + 0.04, Math.min(depth / 2 - sink.size[2] / 2 - 0.04, sinkHost.position[2])),
+  ];
 
   const fridge = objects.find(object => object.kind === 'fridge');
   const tall = objects.find(object => object.kind === 'tall');
-  if (fridge) fridge.position = [width / 2 - fridge.size[0] / 2 - 0.12, 0, depth / 2 - fridge.size[2] / 2 - 0.65];
-  if (tall && fridge) tall.position = [fridge.position[0] - fridge.size[0] / 2 - tall.size[0] / 2, 0, depth / 2 - tall.size[2] / 2 - 0.65];
+  if (fridge && !compactDepth) fridge.position = [width / 2 - fridge.size[0] / 2 - 0.12, 0, depth / 2 - fridge.size[2] / 2 - 0.65];
+  if (tall && fridge && !compactDepth) tall.position = [fridge.position[0] - fridge.size[0] / 2 - tall.size[0] / 2, 0, depth / 2 - tall.size[2] / 2 - 0.65];
+  if (compactDepth) {
+    const highUnits = objects.filter(object => ['tall', 'fridge'].includes(object.kind));
+    backWall.forEach(wall => {
+      if (findCollisions(wall, wall.position, highUnits).length) objects.splice(objects.findIndex(object => object.id === wall.id), 1);
+    });
+  }
 
   const keepInside = (object: KitchenObject) => {
     const shape = footprint(object);
@@ -132,6 +145,7 @@ export function fitObjects(objects: KitchenObject[], room: RoomConfig, runs = { 
     }
     keepInside(object);
   };
+  if (sink && compactDepth) placeOnCountertop(sink);
   [coffee, microwave, vase].forEach(object => { if (object) placeOnCountertop(object); });
 }
 
